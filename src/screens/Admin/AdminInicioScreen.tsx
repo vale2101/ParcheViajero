@@ -1,10 +1,11 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import Button from '../../components/Button';
 import AdminHeader from '../../components/AdminHeader';
 import EntradaPantalla from '../../components/EntradaPantalla';
+import FondoEscena from '../../components/FondoEscena';
 import DecoRutaCinta from '../../components/DecoRutaCinta';
 import MontanasDeco from '../../components/MontanasDeco';
 import StatCard from '../../components/StatCard';
@@ -14,6 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { iniciales } from '../../utils/adminFormat';
 import { colors } from '../../styles/theme';
 import { styles } from '../../styles/Admin.styles';
+import { useResponsive } from '../../hooks/useResponsive';
 
 const ACCESOS: { ruta: Href; icono: keyof typeof Ionicons.glyphMap; titulo: string; desc: string }[] = [
   { ruta: '/admin/solicitudes', icono: 'document-text-outline', titulo: 'Solicitudes de servicios', desc: 'Revisa y decide los servicios pendientes' },
@@ -26,6 +28,17 @@ export default function AdminInicioScreen() {
   const { user, logout } = useAuth();
   const router = useRouter();
   const { resumen, cargando, error, refrescar } = useAdmin();
+  const { pad, maxContenido } = useResponsive();
+  const [tirando, setTirando] = useState(false);
+
+  async function alTirar() {
+    setTirando(true);
+    try {
+      await refrescar();
+    } finally {
+      setTirando(false);
+    }
+  }
 
   function irA(ruta: '/admin/solicitudes' | '/admin/servicios' | '/admin/usuarios', params: Record<string, string>) {
     router.push({ pathname: ruta, params: { ...params, destino: String(Date.now()) } });
@@ -38,12 +51,16 @@ export default function AdminInicioScreen() {
   );
 
   return (
+    <FondoEscena>
     <View style={styles.screen}>
       <AdminHeader />
       <EntradaPantalla>
       <ScrollView
-        contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={cargando} onRefresh={refrescar} />}>
+        contentContainerStyle={[styles.content, { paddingHorizontal: pad, maxWidth: maxContenido }]}
+        contentInsetAdjustmentBehavior="never"
+        automaticallyAdjustContentInsets={false}
+        automaticallyAdjustsScrollIndicatorInsets={false}
+        refreshControl={<RefreshControl refreshing={tirando} onRefresh={() => void alTirar()} />}>
         <View style={styles.adminBar}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{iniciales(user?.nombre)}</Text>
@@ -78,41 +95,49 @@ export default function AdminInicioScreen() {
         <View style={styles.statGrid}>
           {cargando && !resumen ? (
             <>
-              <SkeletonStat />
-              <SkeletonStat />
-              <SkeletonStat />
-              <SkeletonStat />
+              <View style={styles.statRow}>
+                <SkeletonStat />
+                <SkeletonStat />
+              </View>
+              <View style={styles.statRow}>
+                <SkeletonStat />
+                <SkeletonStat />
+              </View>
             </>
           ) : (
             <>
-              <StatCard
-                icono="time-outline"
-                color={colors.doradoTexto}
-                valor={resumen?.pendientes ?? null}
-                etiqueta="Solicitudes pendientes"
-                onPress={() => irA('/admin/solicitudes', { estado: 'pendiente' })}
-              />
-              <StatCard
-                icono="storefront-outline"
-                color={colors.azul}
-                valor={resumen?.totalServicios ?? null}
-                etiqueta="Servicios registrados"
-                onPress={() => irA('/admin/servicios', { estado: 'todos' })}
-              />
-              <StatCard
-                icono="briefcase-outline"
-                color={colors.azulOscuro}
-                valor={resumen?.negocios ?? null}
-                etiqueta="Negocios"
-                onPress={() => irA('/admin/usuarios', { tipo: 'negocio' })}
-              />
-              <StatCard
-                icono="airplane-outline"
-                color={colors.verde}
-                valor={resumen?.viajeros ?? null}
-                etiqueta="Viajeros"
-                onPress={() => irA('/admin/usuarios', { tipo: 'registrado' })}
-              />
+              <View style={styles.statRow}>
+                <StatCard
+                  icono="time-outline"
+                  color={colors.doradoTexto}
+                  valor={resumen?.pendientes ?? null}
+                  etiqueta="Solicitudes pendientes"
+                  onPress={() => irA('/admin/solicitudes', { estado: 'pendiente' })}
+                />
+                <StatCard
+                  icono="storefront-outline"
+                  color={colors.azul}
+                  valor={resumen?.totalServicios ?? null}
+                  etiqueta="Servicios registrados"
+                  onPress={() => irA('/admin/servicios', { estado: 'todos' })}
+                />
+              </View>
+              <View style={styles.statRow}>
+                <StatCard
+                  icono="briefcase-outline"
+                  color={colors.azulOscuro}
+                  valor={resumen?.negocios ?? null}
+                  etiqueta="Negocios"
+                  onPress={() => irA('/admin/usuarios', { tipo: 'negocio' })}
+                />
+                <StatCard
+                  icono="airplane-outline"
+                  color={colors.verde}
+                  valor={resumen?.viajeros ?? null}
+                  etiqueta="Viajeros"
+                  onPress={() => irA('/admin/usuarios', { tipo: 'registrado' })}
+                />
+              </View>
             </>
           )}
         </View>
@@ -144,5 +169,6 @@ export default function AdminInicioScreen() {
       </ScrollView>
       </EntradaPantalla>
     </View>
+    </FondoEscena>
   );
 }

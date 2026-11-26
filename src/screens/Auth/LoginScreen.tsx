@@ -1,5 +1,7 @@
 import { Link } from 'expo-router';
-import { Image, ImageBackground, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import LogoMarca from '../../components/LogoMarca';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import Button from '../../components/Button';
 import Field from '../../components/Field';
 import KeyboardAwareScreen from '../../components/KeyboardAwareScreen';
@@ -13,19 +15,10 @@ export default function LoginScreen() {
   const { continueAsGuest } = useAuth();
 
   return (
-    <ImageBackground
-      source={require('../../../assets/fotofondo.png')}
-      style={styles.fondo}
-      resizeMode="cover">
     <KeyboardAwareScreen style={styles.screen} contentContainerStyle={styles.center}>
-      <View style={styles.card}>
+      <Animated.View entering={FadeIn.duration(280)} style={styles.card}>
         <View style={styles.header}>
-          <Image
-            source={require('../../../assets/logo.png')}
-            style={styles.logo}
-            resizeMode="contain"
-            accessibilityLabel="Parche Viajero"
-          />
+          <LogoMarca style={styles.logo} />
         </View>
 
         <Field
@@ -61,11 +54,10 @@ export default function LoginScreen() {
           style={styles.botonInvitado}
         />
 
-        <Link href="/register" style={styles.link}>
+        <Link href="/register" replace style={styles.link}>
           ¿No tienes cuenta? Regístrate
         </Link>
-      </View>
+      </Animated.View>
     </KeyboardAwareScreen>
-    </ImageBackground>
   );
 }

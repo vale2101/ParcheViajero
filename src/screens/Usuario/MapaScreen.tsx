@@ -17,6 +17,7 @@ import { useMapaData } from '../../hooks/useMapaData';
 import { calcularDestacadoId } from '../../utils/calcularDestacadoId';
 import { filtrarServicios } from '../../utils/filtrarServicios';
 import type { Servicio } from '../../api/servicio';
+import { servicioDelAviso } from '../../notificaciones/destinoAviso';
 import { getMunicipioCoords } from '../../utils/municipioCoords';
 import { styles } from '../../styles/UsuarioMapa.styles';
 import { useAuth } from '../../context/AuthContext';
@@ -33,7 +34,11 @@ export default function MapaScreen() {
   const insets = useSafeAreaInsets();
   const { user, isGuest, logout } = useAuth();
   const { servicios, categorias, municipios, resenas } = useMapaData();
-  const { categoriaId: categoriaParam } = useLocalSearchParams<{ categoriaId?: string | string[] }>();
+  const { categoriaId: categoriaParam, servicioId: servicioParam } = useLocalSearchParams<{
+    categoriaId?: string | string[];
+    servicioId?: string | string[];
+  }>();
+  const avisoAbierto = useRef<string | null>(null);
 
   const [seleccionado, setSeleccionado] = useState<Servicio | null>(null);
   const [resenando, setResenando] = useState(false);
@@ -65,6 +70,16 @@ export default function MapaScreen() {
       }
     }, [categoriaParam]),
   );
+
+  useEffect(() => {
+    const id = Array.isArray(servicioParam) ? servicioParam[0] : servicioParam;
+    if (!id || avisoAbierto.current === id) return;
+    const encontrado = servicioDelAviso(servicios, id);
+    if (!encontrado) return;
+    avisoAbierto.current = id;
+    setSeleccionado(encontrado);
+    mapRef.current?.centerOn(encontrado.latitud, encontrado.longitud, ZOOM_UBICACION);
+  }, [servicioParam, servicios]);
 
   useEffect(() => {
     if (!filtros.municipioId) return;

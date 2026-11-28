@@ -1,8 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import Foto from '../../components/Foto';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import Button from '../../components/Button';
 import CategoriaSticker from '../../components/CategoriaSticker';
 import FotoPlaceholder from '../../components/FotoPlaceholder';
@@ -14,6 +14,7 @@ import FondoEscena from '../../components/FondoEscena';
 import ServicioDetalleModal from '../../components/ServicioDetalleModal';
 import { useMisServicios } from '../../hooks/useMisServicios';
 import type { Servicio } from '../../api/servicio';
+import { servicioDelAviso } from '../../notificaciones/destinoAviso';
 import { getEstadoVisual } from '../../utils/estadoServicio';
 import { colors } from '../../styles/theme';
 import { styles } from '../../styles/NegocioServicios.styles';
@@ -24,7 +25,9 @@ export default function ServiciosScreen() {
   const router = useRouter();
   const { servicios, categoriasPorId, municipiosPorId, cargando, cargado, error, recargar } =
     useMisServicios();
+  const { servicioId: servicioParam } = useLocalSearchParams<{ servicioId?: string | string[] }>();
   const [seleccionado, setSeleccionado] = useState<Servicio | null>(null);
+  const avisoAbierto = useRef<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -33,6 +36,14 @@ export default function ServiciosScreen() {
   );
 
   const irANuevo = () => router.push('/negocio/nuevo-servicio');
+
+  useEffect(() => {
+    const id = Array.isArray(servicioParam) ? servicioParam[0] : servicioParam;
+    if (!id || !cargado || avisoAbierto.current === id) return;
+    avisoAbierto.current = id;
+    const encontrado = servicioDelAviso(servicios, id);
+    if (encontrado) setSeleccionado(encontrado);
+  }, [servicioParam, servicios, cargado]);
 
   function renderTarjeta(item: Servicio) {
     const estado = getEstadoVisual(item.estado_aprobacion);

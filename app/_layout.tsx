@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AlertProvider } from '../src/context/AlertContext';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import PuenteAvisos from '../src/notificaciones/PuenteAvisos';
 import { FavoritosProvider } from '../src/context/FavoritosContext';
 import { useAppFonts } from '../src/hooks/useAppFonts';
 import Loader from '../src/components/Loader';
@@ -48,6 +49,8 @@ function Navigator() {
   const esAdmin = user?.tipo_usuario === 'admin';
 
   return (
+    <>
+    <PuenteAvisos />
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
 
@@ -69,5 +72,6 @@ function Navigator() {
 
 
     </Stack>
+    </>
   );
 }

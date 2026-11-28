@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../src/context/AuthContext';
+import { useSincronizarUbicacionViajero } from '../../src/hooks/useSincronizarUbicacionViajero';
 
 const ICONOS: Record<string, { on: keyof typeof Ionicons.glyphMap; off: keyof typeof Ionicons.glyphMap }> = {
   inicio: { on: 'home', off: 'home-outline' },
@@ -10,6 +11,7 @@ const ICONOS: Record<string, { on: keyof typeof Ionicons.glyphMap; off: keyof ty
 
 export default function UsuarioTabsLayout() {
   const { isGuest } = useAuth();
+  useSincronizarUbicacionViajero();
 
   return (
     <Tabs

@@ -17,6 +17,11 @@ import {
   type Usuario,
 } from '../api/usuario';
 import { getStoredToken, setOnSesionExpirada, setToken } from '../api/client';
+import {
+  eliminarTokenPush,
+  invalidarTokenPushLocal,
+  registrarTokenPush,
+} from '../notificaciones/tokenPush';
 import { useAlert } from './AlertContext';
 import { MENSAJE_ERROR_SESION } from '../utils/errorApp';
 
@@ -69,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (active) {
           setUser(data);
+          registrarTokenPush(data._id);
         }
       } catch {
         await setToken(null);
@@ -103,11 +109,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const result = await loginRequest(email, contrasena);
 
+      invalidarTokenPushLocal();
       await setToken(result.token);
 
       const { data } = await getCurrentUsuario();
       setUser(data);
+      registrarTokenPush(data._id);
     } catch (error) {
+      invalidarTokenPushLocal();
       setUser(null);
       await setToken(null);
       throw error;
@@ -135,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function limpiarSesionLocal(): Promise<void> {
+    invalidarTokenPushLocal();
     await setToken(null);
     setUser(null);
     setIsGuest(false);
@@ -154,6 +164,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function logout(): Promise<void> {
     try {
+      if (user) {
+        await eliminarTokenPush();
+      }
       await logoutRequest();
     } catch {
       // Si el token ya no vale, igual se limpia en local.

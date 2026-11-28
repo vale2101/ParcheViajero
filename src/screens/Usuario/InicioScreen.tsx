@@ -39,7 +39,8 @@ export default function InicioScreen() {
   const { user, isGuest } = useAuth();
   const { foto } = useFotoPerfil();
   const { esFavorito, toggleFavorito } = useFavoritos();
-  const { obtenerUbicacion, loading: ubicando } = useUserLocation();
+  const puedeUbicar = user?.tipo_usuario === 'registrado';
+  const { obtenerUbicacion, loading: ubicando, error: errorUbicacion } = useUserLocation();
   const [coords, setCoords] = useState<UserLocation | null>(null);
   const { servicios, categorias, municipios, resenas, cargando, error, recargar } =
     useInicioViajero();
@@ -120,6 +121,7 @@ export default function InicioScreen() {
   const municipioNombre = municipios.find((m) => m._id === municipioId)?.nombre;
 
   useEffect(() => {
+    if (!puedeUbicar) return;
     let activo = true;
     void obtenerUbicacion().then((ubicacion) => {
       if (activo) setCoords(ubicacion);
@@ -127,7 +129,7 @@ export default function InicioScreen() {
     return () => {
       activo = false;
     };
-  }, [obtenerUbicacion]);
+  }, [obtenerUbicacion, puedeUbicar]);
 
   const lugarActual = useMemo(() => {
     if (!coords) return null;
@@ -310,16 +312,31 @@ export default function InicioScreen() {
                 {ubicando && !coords ? (
                   <EmptyState icono="navigate-outline" mensaje="Buscando parches cerca de ti…" />
                 ) : !coords ? (
-                  <EmptyState
-                    icono="navigate-outline"
-                    mensaje="Activa la ubicación para ver los lugares más cercanos, ordenados por distancia."
-                    accion="Usar mi ubicación"
-                    onAccion={() => {
-                      void obtenerUbicacion().then((ubicacion) => {
-                        if (ubicacion) setCoords(ubicacion);
-                      });
-                    }}
-                  />
+                  puedeUbicar ? (
+                    <EmptyState
+                      icono="navigate-outline"
+                      mensaje={
+                        errorUbicacion === 'Permiso de ubicación denegado'
+                          ? 'La ubicación está desactivada. Puedes seguir explorando y reintentar si la habilitas en el sistema.'
+                          : 'Activa la ubicación para ver los lugares más cercanos, ordenados por distancia.'
+                      }
+                      accion={
+                        errorUbicacion === 'Permiso de ubicación denegado'
+                          ? 'Reintentar'
+                          : 'Usar mi ubicación'
+                      }
+                      onAccion={() => {
+                        void obtenerUbicacion().then((ubicacion) => {
+                          if (ubicacion) setCoords(ubicacion);
+                        });
+                      }}
+                    />
+                  ) : (
+                    <EmptyState
+                      icono="navigate-outline"
+                      mensaje="Entra con una cuenta de viajero para ver los lugares más cercanos."
+                    />
+                  )
                 ) : cercaDeMi.length === 0 ? (
                   <EmptyState
                     icono="map-outline"

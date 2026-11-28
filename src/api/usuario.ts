@@ -64,6 +64,21 @@ export async function logout(): Promise<{ message: string }> {
   return request<{ message: string }>('/usuarios/logout', {}, 'POST');
 }
 
+export async function actualizarTokenPush(
+  tokenPush: string | null,
+  jwt?: string,
+): Promise<void> {
+  await request<unknown>('/auth/token-push', { tokenPush }, 'PUT', jwt);
+}
+
+export async function actualizarUbicacion(
+  latitud: number | null,
+  longitud: number | null,
+  jwt?: string,
+): Promise<void> {
+  await request<unknown>('/usuarios/ubicacion', { latitud, longitud }, 'PUT', jwt);
+}
+
 export async function getCurrentUsuario(): Promise<{ data: Usuario & { tipo_usuario: TipoUsuario } }> {
   return request(`/usuarios/me`);
 }

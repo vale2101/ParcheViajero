@@ -30,8 +30,13 @@ function esRutaSinCerrarSesion(path: string): boolean {
   return (
     path.includes('/usuarios/login') ||
     path.includes('/usuarios/createUsuario') ||
-    path.includes('/usuarios/logout')
+    path.includes('/usuarios/logout') ||
+    path.includes('/auth/token-push')
   );
+}
+
+export function capturarTokenSesion(): string | null {
+  return token;
 }
 
 async function manejar401(path: string, teniaToken: boolean): Promise<void> {
@@ -118,6 +123,7 @@ export async function request<T>(
   path: string,
   body?: unknown,
   method?: HttpMethod,
+  tokenExplicito?: string,
 ): Promise<T> {
   const serializedBody =
     body === undefined ? undefined : JSON.stringify(body);
@@ -125,7 +131,8 @@ export async function request<T>(
   const finalMethod =
     method ?? (serializedBody === undefined ? 'GET' : 'POST');
 
-  const savedToken = await getToken();
+  const savedToken =
+    tokenExplicito !== undefined ? tokenExplicito : await getToken();
 
   let response: Response;
 
@@ -170,10 +177,11 @@ async function errorDesdeRespuesta(
 ): Promise<Error> {
   const message = mensajeHttp(data);
   const esLogout = path.includes('/usuarios/logout');
+  const esTokenPush = path.includes('/auth/token-push');
   const esLoginORegistro =
     path.includes('/usuarios/login') || path.includes('/usuarios/createUsuario');
 
-  if (status === 401 && !esLoginORegistro && !esLogout) {
+  if (status === 401 && !esLoginORegistro && !esLogout && !esTokenPush) {
     await manejar401(path, teniaToken);
     return new ErrorSesionExpirada();
   }

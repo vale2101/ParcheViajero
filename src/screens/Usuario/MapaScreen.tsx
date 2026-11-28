@@ -78,6 +78,7 @@ export default function MapaScreen() {
   }, [filtros.municipioId, municipios]);
 
   async function handleLocate() {
+    if (user?.tipo_usuario !== 'registrado') return;
     const ubicacion = await obtenerUbicacion();
     if (ubicacion) {
       setUbicacionUsuario(ubicacion);
@@ -126,7 +127,9 @@ export default function MapaScreen() {
           municipios={municipios}
         />
 
-        <LocateButton onPress={handleLocate} loading={cargandoUbicacion} />
+        {user?.tipo_usuario === 'registrado' && (
+          <LocateButton onPress={handleLocate} loading={cargandoUbicacion} />
+        )}
       </View>
       <ServicioResenaModal
         visible={!!seleccionado && !resenando}

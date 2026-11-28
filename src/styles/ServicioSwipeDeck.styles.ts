@@ -23,7 +23,7 @@ export const styles = StyleSheet.create({
     ...sombra,
   },
   foto: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     width: '100%',
     height: '100%',
   },
@@ -52,7 +52,7 @@ export const styles = StyleSheet.create({
     backgroundColor: 'rgba(18, 59, 121, 0.28)',
   },
   tinte: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   sello: {
     position: 'absolute',
@@ -173,6 +173,6 @@ export const styles = StyleSheet.create({
     borderColor: colors.dorado,
   },
   botonRelleno: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
 });

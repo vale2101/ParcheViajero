@@ -23,6 +23,14 @@
           "photosPermission": "ParcheViajero necesita tus fotos para publicar imágenes de tu servicio."
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#064BC2",
+          "defaultChannel": "default",
+          "enableBackgroundRemoteNotifications": false
+        }
+      ],
       "expo-splash-screen"
     ],
     "ios": {

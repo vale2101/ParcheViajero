@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LogoMarca from './LogoMarca';
+import CampanaNotificaciones from './CampanaNotificaciones';
 import { styles } from '../styles/ScreenHeader.styles';
 
 interface Props {
@@ -14,6 +15,9 @@ export default function ScreenHeader({ onPressMenu, style }: Props) {
 
   return (
     <View style={[styles.header, { paddingTop: insets.top + 8 }, style]}>
+      <View style={[styles.campana, { top: insets.top + 10 }]}>
+        <CampanaNotificaciones />
+      </View>
       <LogoMarca style={styles.logo} />
 
       {!!onPressMenu && (

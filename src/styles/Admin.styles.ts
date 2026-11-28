@@ -20,6 +20,11 @@ export const styles = StyleSheet.create({
     borderBottomColor: c.borde,
   },
   headerLogo: { height: 48, aspectRatio: 1.8 },
+  headerCampana: {
+    position: 'absolute',
+    right: 16,
+    zIndex: 2,
+  },
 
   /* Tarjeta de administrador */
   adminBar: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, backgroundColor: c.superficie, borderWidth: 1, borderColor: c.borde, padding: 12, ...sombra },

@@ -7,9 +7,10 @@ interface Props {
   titulo: string;
   subtitulo: string;
   izquierda?: ReactNode;
+  derecha?: ReactNode;
 }
 
-export default function TarjetaSaludo({ titulo, subtitulo, izquierda }: Props) {
+export default function TarjetaSaludo({ titulo, subtitulo, izquierda, derecha }: Props) {
   return (
     <View
       style={{
@@ -23,7 +24,14 @@ export default function TarjetaSaludo({ titulo, subtitulo, izquierda }: Props) {
         justifyContent: 'center',
         ...sombra,
       }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, maxWidth: '72%' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing.md,
+          maxWidth: derecha ? '100%' : '72%',
+          paddingRight: derecha ? 40 : 0,
+        }}>
         {izquierda}
         <View style={{ flex: 1 }}>
           <Text style={typography.titulo}>{titulo}</Text>
@@ -33,6 +41,9 @@ export default function TarjetaSaludo({ titulo, subtitulo, izquierda }: Props) {
         </View>
       </View>
       <MontanasDeco />
+      {!!derecha && (
+        <View style={{ position: 'absolute', top: spacing.md, right: spacing.md, zIndex: 2 }}>{derecha}</View>
+      )}
     </View>
   );
 }

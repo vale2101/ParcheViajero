@@ -66,6 +66,10 @@ function Navigator() {
         <Stack.Screen name="admin" />
       </Stack.Protected>
 
+      <Stack.Protected guard={!!user}>
+        <Stack.Screen name="notificaciones" />
+      </Stack.Protected>
+
       <Stack.Protected guard={!user && !isGuest}>
         <Stack.Screen name="(auth)" options={{ animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
       </Stack.Protected>

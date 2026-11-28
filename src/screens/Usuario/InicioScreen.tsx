@@ -12,6 +12,7 @@ import Foto from '../../components/Foto';
 import HojaMunicipio from '../../components/HojaMunicipio';
 import SectionTitle from '../../components/SectionTitle';
 import TarjetaSaludo from '../../components/TarjetaSaludo';
+import CampanaNotificaciones from '../../components/CampanaNotificaciones';
 import DestacadoCalificados from '../../components/DestacadoCalificados';
 import PostalesCategoria from '../../components/PostalesCategoria';
 import RutaCercanos from '../../components/RutaCercanos';
@@ -221,6 +222,7 @@ export default function InicioScreen() {
               <TarjetaSaludo
                 titulo={`Hola, ${nombreCorto}`}
                 subtitulo={subtitulo}
+                derecha={user ? <CampanaNotificaciones /> : undefined}
                 izquierda={
                   <View style={styles.avatar}>
                     {foto ? (

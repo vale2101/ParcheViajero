@@ -10,6 +10,11 @@ export const styles = StyleSheet.create({
     borderBottomColor: '#E8D9B8',
   },
   logo: { height: 48, aspectRatio: 1.8 },
+  campana: {
+    position: 'absolute',
+    left: 16,
+    zIndex: 2,
+  },
   menuButton: {
     position: 'absolute',
     right: 16,

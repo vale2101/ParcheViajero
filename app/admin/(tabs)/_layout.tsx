@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import type { ColorValue } from 'react-native';
 import { colors } from '../../../src/styles/theme';
+import { tabBarViaje } from '../../../src/styles/tabBar';
 import { useAdmin } from '../../../src/context/AdminContext';
 
 function icono(nombre: keyof typeof Ionicons.glyphMap) {
@@ -18,13 +19,7 @@ export default function AdminTabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarPosition: 'bottom',
-        tabBarActiveTintColor: colors.azul,
-        tabBarInactiveTintColor: colors.textoSec,
-        tabBarStyle: {
-          backgroundColor: colors.crema,
-          borderTopColor: colors.borde,
-        },
+        ...tabBarViaje,
       }}
     >
       <Tabs.Screen

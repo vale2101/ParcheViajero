@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { tabBarViaje } from '../../../src/styles/tabBar';
 
 const ICONOS: Record<string, { on: keyof typeof Ionicons.glyphMap; off: keyof typeof Ionicons.glyphMap }> = {
   mapa: { on: 'map', off: 'map-outline' },
@@ -12,27 +13,17 @@ export default function NegocioTabsLayout() {
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: '#123B79',
-        tabBarInactiveTintColor: '#8C98AE',
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
+        ...tabBarViaje,
         tabBarIcon: ({ color, size, focused }) => {
           const par = ICONOS[route.name] ?? { on: 'ellipse', off: 'ellipse-outline' };
-          const tintColor = typeof color === 'number' ? '#123B79' : color;
+          const tintColor = typeof color === 'number' ? tabBarViaje.tabBarActiveTintColor : color;
           return (
             <Ionicons
               name={focused ? par.on : par.off}
-              size={size + 2}
-              color={tintColor ?? '#123B79'}
+              size={size}
+              color={tintColor ?? tabBarViaje.tabBarActiveTintColor}
             />
           );
-        },
-        tabBarStyle: {
-          backgroundColor: '#FFF8E9',
-          borderTopColor: '#E8D4AE',
-          borderTopWidth: 1,
-          height: 64,
-          paddingTop: 6,
-          paddingBottom: 8,
         },
       })}>
       <Tabs.Screen name="mapa" options={{ title: 'Mapa' }} />

@@ -15,6 +15,12 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
     gap: 16,
+    overflow: 'visible',
+  },
+  pantallaApaisada: {
+    flexDirection: 'row',
+    paddingHorizontal: 32,
+    gap: 20,
   },
   bloque: {
     alignItems: 'center',
@@ -22,6 +28,14 @@ export const styles = StyleSheet.create({
     gap: 14,
     paddingVertical: 40,
     paddingHorizontal: 16,
+  },
+  textos: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    maxWidth: '100%',
+    flexShrink: 1,
+    minWidth: 0,
   },
   compacto: {
     flexDirection: 'row',
@@ -36,16 +50,18 @@ export const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   marca: {
-    fontFamily: 'Fredoka_700Bold',
-    fontSize: 18,
+    fontWeight: '800',
+    fontSize: 22,
     color: AZUL,
     textAlign: 'center',
+    width: '100%',
   },
   texto: {
     fontSize: 14,
     fontWeight: '600',
     color: '#6b6b6b',
     textAlign: 'center',
+    width: '100%',
   },
   textoCompacto: {
     fontSize: 13,

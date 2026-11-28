@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Text, View } from 'react-native';
+import { Animated, Easing, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import LogoMarca from './LogoMarca';
 import { styles } from '../styles/Loader.styles';
@@ -101,20 +101,42 @@ export default function Loader({ tipo = 'bloque', texto, color }: Props) {
   }
 
   if (tipo === 'pantalla') {
-    return (
-      <View style={styles.pantalla} accessibilityLabel={texto ?? 'Cargando'}>
-        <Anillo tipo="pantalla" />
-        <Text style={styles.marca}>Parche Viajero</Text>
-        {!!texto && <Text style={styles.texto}>{texto}</Text>}
-      </View>
-    );
+    return <MarcaCarga tipo="pantalla" texto={texto} />;
   }
 
+  return <MarcaCarga tipo="bloque" texto={texto} />;
+}
+
+function MarcaCarga({ tipo, texto }: { tipo: 'pantalla' | 'bloque'; texto?: string }) {
+  const { width, height } = useWindowDimensions();
+  const apaisado = width > height && height < 520;
+
   return (
-    <View style={styles.bloque} accessibilityLabel={texto ?? 'Cargando'}>
-      <Anillo tipo="bloque" />
-      <Text style={styles.marca}>Parche Viajero</Text>
-      {!!texto && <Text style={styles.texto}>{texto}</Text>}
+    <View
+      style={[
+        tipo === 'pantalla' ? styles.pantalla : styles.bloque,
+        apaisado && styles.pantallaApaisada,
+      ]}
+      accessibilityLabel={texto ?? 'Cargando'}>
+      <Anillo tipo={tipo} />
+      <View style={styles.textos}>
+        <Text
+          style={styles.marca}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.65}>
+          Parche Viajero
+        </Text>
+        {!!texto && (
+          <Text
+            style={styles.texto}
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}>
+            {texto}
+          </Text>
+        )}
+      </View>
     </View>
   );
 }

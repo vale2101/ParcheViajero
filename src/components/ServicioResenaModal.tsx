@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import Foto from './Foto';
+import GaleriaServicio from './GaleriaServicio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, FlatList, Linking, Modal, Pressable, Text, View } from 'react-native';
 import type { Categoria } from '../api/categoria';
@@ -77,6 +77,7 @@ export default function ServicioFichaModal({
   const [refrescando, setRefrescando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mostrar, setMostrar] = useState(visible);
+  const [indiceFoto, setIndiceFoto] = useState(0);
   const opacidad = useRef(new Animated.Value(0)).current;
   const subida = useRef(new Animated.Value(40)).current;
 
@@ -86,6 +87,7 @@ export default function ServicioFichaModal({
 
   useEffect(() => {
     if (visible) {
+      setIndiceFoto(0);
       setMostrar(true);
       Animated.parallel([
         Animated.timing(opacidad, { toValue: 1, duration: 250, useNativeDriver: true }),
@@ -167,7 +169,7 @@ export default function ServicioFichaModal({
       : 0;
 
   const visual = getCategoriaVisual(categoriaNombre);
-  const foto = lugar?.imagenes?.[0]?.url_imagen;
+  const fotos = lugar?.imagenes ?? [];
 
   function comoLlegar() {
     if (!lugar) return;
@@ -205,13 +207,14 @@ export default function ServicioFichaModal({
           </Pressable>
         </View>
 
-        {!!foto && (
-          <Foto
-            uri={foto}
-            recyclingKey={lugar._id}
-            style={styles.photo}
-            priority="high"
-            accessibilityLabel={`Foto de ${lugar.nombre}`}
+        {fotos.length > 0 && (
+          <GaleriaServicio
+            imagenes={fotos}
+            categoria={categoriaNombre}
+            indice={indiceFoto}
+            onIndice={setIndiceFoto}
+            autoplay={visible && fotos.length > 1}
+            compacto
           />
         )}
 
@@ -279,7 +282,9 @@ export default function ServicioFichaModal({
   }, [
     lugar,
     onClose,
-    foto,
+    fotos,
+    indiceFoto,
+    visible,
     categoriaNombre,
     municipioNombre,
     visual.color,

@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Button from './Button';
 import CategoriaSticker from './CategoriaSticker';
+import GaleriaServicio from './GaleriaServicio';
 import type { Servicio } from '../api/servicio';
 import { getEstadoVisual } from '../utils/estadoServicio';
 import { styles } from '../styles/ServicioDetalleModal.styles';
@@ -49,6 +51,13 @@ export default function ServicioDetalleModal({
   municipio,
   onClose,
 }: Props) {
+  const [indiceFoto, setIndiceFoto] = useState(0);
+  const fotos = servicio?.imagenes ?? [];
+
+  useEffect(() => {
+    if (visible) setIndiceFoto(0);
+  }, [visible, servicio?._id]);
+
   if (!servicio) return null;
 
   const estado = getEstadoVisual(servicio.estado_aprobacion);
@@ -71,6 +80,17 @@ export default function ServicioDetalleModal({
           </View>
 
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator>
+            {fotos.length > 0 && (
+              <GaleriaServicio
+                imagenes={fotos}
+                categoria={categoria}
+                indice={indiceFoto}
+                onIndice={setIndiceFoto}
+                autoplay={visible && fotos.length > 1}
+                compacto
+              />
+            )}
+
             <View
               style={[styles.badge, { backgroundColor: estado.bg, borderColor: estado.borde }]}
               accessibilityLabel={`Estado: ${estado.texto}`}>

@@ -21,20 +21,35 @@ interface Props {
   categoria?: string | undefined;
   indice?: number;
   onIndice?: (indice: number) => void;
+  autoplay?: boolean;
+  compacto?: boolean;
 }
 
 const VISIBLES = 3;
 
-export default function GaleriaServicio({ imagenes, categoria, indice = 0, onIndice }: Props) {
+export default function GaleriaServicio({
+  imagenes,
+  categoria,
+  indice = 0,
+  onIndice,
+  autoplay = false,
+  compacto = false,
+}: Props) {
   const [ancho, setAncho] = useState(0);
   const lista = useRef<FlatList<ImagenServicio>>(null);
   const origen = useRef<'externo' | 'scroll'>('externo');
   const indiceSeguro = imagenes.length === 0 ? 0 : Math.min(Math.max(0, indice), imagenes.length - 1);
-  const alto = ancho > 0 ? Math.min(400, Math.max(240, Math.round(ancho * 0.72))) : 260;
+  const alto = ancho > 0
+    ? compacto
+      ? Math.min(200, Math.max(150, Math.round(ancho * 0.52)))
+      : Math.min(400, Math.max(240, Math.round(ancho * 0.72)))
+    : compacto
+      ? 168
+      : 260;
 
   function publicar(i: number) {
     const destino = Math.max(0, Math.min(imagenes.length - 1, i));
-    origen.current = 'externo';
+    origen.current = 'scroll';
     onIndice?.(destino);
     lista.current?.scrollToIndex({ index: destino, animated: true });
   }
@@ -63,6 +78,14 @@ export default function GaleriaServicio({ imagenes, categoria, indice = 0, onInd
     lista.current?.scrollToIndex({ index: indiceSeguro, animated: false });
   }, [ancho, imagenes.length, indiceSeguro]);
 
+  useEffect(() => {
+    if (!autoplay || imagenes.length < 2) return;
+    const id = setInterval(() => {
+      publicar((indiceSeguro + 1) % imagenes.length);
+    }, 4000);
+    return () => clearInterval(id);
+  }, [autoplay, imagenes.length, indiceSeguro]);
+
   if (imagenes.length === 0) {
     return (
       <View style={styles.galleryBleed}>
@@ -72,7 +95,9 @@ export default function GaleriaServicio({ imagenes, categoria, indice = 0, onInd
   }
 
   return (
-    <View style={[styles.galleryBleed, { height: alto }]} onLayout={(e) => setAncho(e.nativeEvent.layout.width)}>
+    <View
+      style={[compacto ? styles.galleryCompacto : styles.galleryBleed, { height: alto }]}
+      onLayout={(e) => setAncho(e.nativeEvent.layout.width)}>
       {ancho > 0 && (
         <FlatList
           ref={lista}
@@ -80,6 +105,7 @@ export default function GaleriaServicio({ imagenes, categoria, indice = 0, onInd
           keyExtractor={(i) => i._id}
           horizontal
           pagingEnabled
+          nestedScrollEnabled
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={alScroll}
           style={{ height: alto }}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
@@ -81,15 +81,21 @@ export function useBandejaNotificaciones() {
     }
   }, [items]);
 
+  const enfocada = useRef(false);
+
   useFocusEffect(
     useCallback(() => {
+      enfocada.current = true;
       void recargar();
+      return () => {
+        enfocada.current = false;
+      };
     }, [recargar]),
   );
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active') void recargar();
+      if (estado === 'active' && enfocada.current) void recargar();
     });
     return () => sub.remove();
   }, [recargar]);

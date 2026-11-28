@@ -22,6 +22,7 @@ import {
   invalidarTokenPushLocal,
   registrarTokenPush,
 } from '../notificaciones/tokenPush';
+import { reiniciarContadorNoLeidas } from '../hooks/useContadorNoLeidas';
 import { useAlert } from './AlertContext';
 import { MENSAJE_ERROR_SESION } from '../utils/errorApp';
 
@@ -110,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const result = await loginRequest(email, contrasena);
 
       invalidarTokenPushLocal();
+      reiniciarContadorNoLeidas();
       await setToken(result.token);
 
       const { data } = await getCurrentUsuario();
@@ -145,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function limpiarSesionLocal(): Promise<void> {
     invalidarTokenPushLocal();
+    reiniciarContadorNoLeidas();
     await setToken(null);
     setUser(null);
     setIsGuest(false);

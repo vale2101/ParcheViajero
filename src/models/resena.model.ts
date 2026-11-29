@@ -26,7 +26,7 @@ export async function getResenasByServicio_get(servicioId: string): Promise<IRes
 }
 
 // 🔹 POST create
-export async function createResena_post(resena: ICreateResenaInput): Promise<boolean> {
+export async function createResena_post(resena: ICreateResenaInput): Promise<string | null> {
   try {
     const db = mongoConnector.getDb();
 
@@ -57,7 +57,7 @@ export async function createResena_post(resena: ICreateResenaInput): Promise<boo
     };
 
     const response = await db.collection<IResena>(COLLECTION).insertOne(doc);
-    return response.acknowledged;
+    return response.acknowledged ? response.insertedId.toString() : null;
   } catch (error: any) {
     // El índice único (usuario_id + servicio_id) lanza error de MongoDB con code 11000 si ya existe
     if (error.code === 11000) {

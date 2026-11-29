@@ -15,6 +15,7 @@ import type { ICreateUsuarioInput, IUsuario } from "../interfaces/usuario.interf
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { subirImagen, borrarImagen } from "../utils/cloudinary.js";
+import { actualizarUbicacionUsuario } from "../services/ubicacion.service.js";
 
 const secretKey: string = process.env.JWT_SECRET ?? "";
 
@@ -284,6 +285,51 @@ export async function deleteUsuario(req: Request, res: Response): Promise<Respon
 }
 
 // 🔹 LOGOUT
+export async function actualizarUbicacion(req: Request, res: Response): Promise<Response> {
+  try {
+    if (!req.userId) {
+      return res.status(HttpStatusCode.Unauthorized).json({ message: "No autenticado" });
+    }
+
+    const { latitud, longitud } = req.body as {
+      latitud: number | null;
+      longitud: number | null;
+    };
+
+    let coords: { latitud: number; longitud: number } | null;
+    if (latitud === null && longitud === null) {
+      coords = null;
+    } else if (typeof latitud === "number" && typeof longitud === "number") {
+      coords = { latitud, longitud };
+    } else {
+      return res.status(HttpStatusCode.BadRequest).json({
+        message: "Debes enviar ambas coordenadas o ninguna para revocar el permiso",
+      });
+    }
+
+    const resultado = await actualizarUbicacionUsuario(req.userId, coords);
+    if (resultado === "no_encontrado") {
+      return res.status(HttpStatusCode.NotFound).json({ message: "Usuario no encontrado" });
+    }
+
+    return res.status(HttpStatusCode.Ok).json({
+      message: resultado === "eliminada" ? "Ubicación eliminada" : "Ubicación actualizada",
+    });
+  } catch (error) {
+    console.error(
+      "Error al actualizar la ubicación:",
+      error instanceof Error ? error.message : "error interno",
+    );
+    const message = error instanceof Error ? error.message : "Error al actualizar la ubicación";
+    if (message.includes("coordenadas")) {
+      return res.status(HttpStatusCode.BadRequest).json({ message });
+    }
+    return res.status(HttpStatusCode.InternalServerError).json({
+      message: "Error al actualizar la ubicación",
+    });
+  }
+}
+
 export function logoutUsuario(req: Request, res: Response): Response {
   try {
     res.clearCookie("token", {

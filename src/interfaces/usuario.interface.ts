@@ -9,7 +9,18 @@ export interface IUsuario {
   telefono?: string;
   foto_perfil?: string;
   fecha_registro?: Date;
-  foto_perfil_public_id?: string;  
+  foto_perfil_public_id?: string;
+  /** ExpoPushToken del dispositivo. Ausente o null si no hay token registrado. */
+  tokenPush?: string | null;
+  /**
+   * Última ubicación que el viajero autorizó en el dispositivo.
+   * No es un rastreo continuo. Se omite en las respuestas públicas.
+   */
+  ubicacion?: {
+    latitud: number;
+    longitud: number;
+    actualizada_en: Date;
+  };
 }
 
 export interface IUsuarioConTipo extends IUsuario {

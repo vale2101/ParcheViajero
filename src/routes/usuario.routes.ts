@@ -7,6 +7,7 @@ import {
   createUsuarioSchema,
   updateUsuarioSchema,
   loginUsuarioSchema,
+  ubicacionSchema,
 } from "../schemas/usuario.schemas.js";
 
 import {
@@ -20,6 +21,7 @@ import {
   getCurrentUsuario,
   updateFotoPerfil,
   deleteFotoPerfil,
+  actualizarUbicacion,
 } from "../controller/usuario.controller.js";
 
 const router = Router();
@@ -32,6 +34,7 @@ router.delete("/delete/:id", requireAuth, deleteUsuario);
 router.post("/login", validateSchema(loginUsuarioSchema), loginUsuario);
 router.post("/logout", logoutUsuario);
 router.get("/me", getCurrentUsuario);
+router.put("/ubicacion", requireAuth, validateSchema(ubicacionSchema), actualizarUbicacion);
 
 // Foto de perfil
 router.put("/:id/foto", requireAuth, upload.single("foto"), updateFotoPerfil);

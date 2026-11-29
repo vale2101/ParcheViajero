@@ -8,6 +8,9 @@ import ResenaRoutes from "./routes/resena.routes.js";
 import categoriaRoutes from "./routes/categoria.routes.js";
 import municipioRoutes from "./routes/municipio.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import authRoutes from "./routes/auth.routes.js";
+import solicitudRoutes from "./routes/solicitud.routes.js";
+import notificacionRoutes from "./routes/notificacion.routes.js";
 
 class Server {
   private app: Application;
@@ -43,6 +46,9 @@ class Server {
     this.app.use("/api/categorias", categoriaRoutes);
     this.app.use("/api/municipios", municipioRoutes);
     this.app.use("/api/admin", adminRoutes);
+    this.app.use("/api/auth", authRoutes);
+    this.app.use("/api/solicitudes", solicitudRoutes);
+    this.app.use("/api/notificaciones", notificacionRoutes);
     this.app.get("/", (_req: Request, res: Response) => {
       res.status(200).json({
         mensaje: "API de ParcheViajero funcionando correctamente"

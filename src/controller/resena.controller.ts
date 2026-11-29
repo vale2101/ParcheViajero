@@ -9,6 +9,7 @@ import {
   updateResena_put,
   deleteResena_delete,
 } from "../models/resena.model.js";
+import { dispararNotificacion, notificarNuevaResena } from "../services/notificacionEventos.service.js";
 
 // 🔹 GET all
 export async function getResenas(req: Request, res: Response): Promise<Response> {
@@ -69,16 +70,24 @@ export async function createResena(req: Request, res: Response): Promise<Respons
 
     const { servicio_id, calificacion, comentario } = req.body;
 
-    const success = await createResena_post({
+    const resenaId = await createResena_post({
       usuario_id: req.userId,
       servicio_id,
       calificacion,
       comentario,
     });
 
-    if (!success) {
+    if (!resenaId) {
       return res.status(HttpStatusCode.BadRequest).json({ message: "No se pudo crear la reseña" });
     }
+
+    await dispararNotificacion(
+      notificarNuevaResena({
+        resenaId,
+        servicioId: servicio_id,
+        autorId: req.userId,
+      }),
+    );
 
     return res.status(HttpStatusCode.Ok).json({ message: "Reseña creada correctamente" });
   } catch (error: any) {

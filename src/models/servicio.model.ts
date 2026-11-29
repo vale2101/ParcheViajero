@@ -197,7 +197,7 @@ export async function updateServicio_put(
     municipio_id?: string;
   },
   usuarioIdAutenticado: string,
-): Promise<boolean> {
+): Promise<ResultadoEdicionServicio> {
   if (!ObjectId.isValid(id) || !ObjectId.isValid(usuarioIdAutenticado)) {
     throw new Error("Identificador inválido");
   }
@@ -209,12 +209,14 @@ export async function updateServicio_put(
   });
 
   if (!servicioExistente) {
-    return false;
+    return { encontrado: false };
   }
 
   if (servicioExistente.usuario_id.toString() !== usuarioIdAutenticado) {
     throw new Error("No tienes permiso para editar este servicio");
   }
+
+  const estadoAnterior = servicioExistente.estado_aprobacion ?? null;
 
   const camposProtegidos = [
     "_id",
@@ -305,7 +307,7 @@ export async function updateServicio_put(
   }
 
   if (Object.keys(datos).length === 0) {
-    return true;
+    return { encontrado: true, requiereRevision: false, estadoAnterior };
   }
 
   // Solo se vuelve a revisar si cambió el nombre, la categoría o la ubicación.
@@ -351,15 +353,35 @@ export async function updateServicio_put(
       : { $set: datos },
   );
 
-  return response.matchedCount > 0;
+  if (response.matchedCount === 0) return { encontrado: false };
+  return { encontrado: true, requiereRevision, estadoAnterior };
 }
+
+export type ResultadoEdicionServicio =
+  | { encontrado: false }
+  | {
+      encontrado: true;
+      requiereRevision: boolean;
+      estadoAnterior: EstadoAprobacion | null;
+    };
 
 // PUT: aprobar o rechazar un servicio.
 // adminId debe proceder del token de un administrador autorizado.
 export type ResultadoRevision =
-  | { resultado: "ok" }
+  | {
+      resultado: "ok";
+      propietarioId: string;
+      latitud: number | null;
+      longitud: number | null;
+    }
   | { resultado: "no_encontrado" }
   | { resultado: "estado_cambiado"; estadoActual: EstadoAprobacion | undefined };
+
+function numeroCoord(valor: unknown): number | null {
+  if (typeof valor === "number" && Number.isFinite(valor)) return valor;
+  if (valor instanceof Double) return valor.valueOf();
+  return null;
+}
 
 // PUT: aprobar o rechazar un servicio pendiente y registrar el evento en el historial.
 // adminId debe proceder del token de un administrador autorizado.
@@ -456,7 +478,12 @@ export async function revisarServicio_put(
     throw error;
   }
 
-  return { resultado: "ok" };
+  return {
+    resultado: "ok",
+    propietarioId: previo.usuario_id.toString(),
+    latitud: numeroCoord(previo.latitud),
+    longitud: numeroCoord(previo.longitud),
+  };
 }
 
 // DELETE: eliminar un servicio propio. esAdmin omite la comprobación de dueño.
@@ -547,4 +574,15 @@ export async function getServiciosByUsuarioId_get(
     .toArray();
 
   return docs as unknown as IServicio[];
+}
+
+export async function getPropietarioServicio_get(id: string): Promise<string | null> {
+  if (!ObjectId.isValid(id)) return null;
+
+  const doc = await mongoConnector
+    .getDb()
+    .collection<IServicio>(COLLECTION)
+    .findOne({ _id: new ObjectId(id) }, { projection: { usuario_id: 1 } });
+
+  return doc?.usuario_id ? doc.usuario_id.toString() : null;
 }

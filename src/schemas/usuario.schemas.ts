@@ -1,4 +1,5 @@
 import z from "zod";
+import { EXPO_PUSH_TOKEN } from "../utils/expoToken.js";
 
 export const createUsuarioSchema = z.object({
   nombre: z
@@ -45,6 +46,22 @@ export const updateUsuarioSchema = z.object({
     .string()
     .min(7, "El teléfono debe tener al menos 7 caracteres")
     .optional(),
+});
+
+const expoPushToken = z
+  .string()
+  .regex(EXPO_PUSH_TOKEN, "El token push no tiene un formato válido");
+
+const coordenada = (min: number, max: number, mensaje: string) =>
+  z.union([z.number().min(min, mensaje).max(max, mensaje), z.null()]);
+
+export const ubicacionSchema = z.object({
+  latitud: coordenada(-90, 90, "La latitud debe estar entre -90 y 90"),
+  longitud: coordenada(-180, 180, "La longitud debe estar entre -180 y 180"),
+});
+
+export const tokenPushSchema = z.object({
+  tokenPush: z.union([expoPushToken, z.null()]),
 });
 
 export const loginUsuarioSchema = z.object({

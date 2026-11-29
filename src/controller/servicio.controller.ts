@@ -18,6 +18,11 @@ import {
   getServiciosByUsuarioId_get,
   revisarServicio_put,
 } from "../models/servicio.model.js";
+import {
+  dispararNotificacion,
+  notificarCambioAprobacion,
+  notificarServicioPendiente,
+} from "../services/notificacionEventos.service.js";
 
 // GET: servicios aprobados para el mapa público
 export async function getServicios(
@@ -111,6 +116,14 @@ export async function createServicio(
       });
     }
 
+    await dispararNotificacion(
+      notificarServicioPendiente({
+        servicioId: id,
+        estadoAnterior: null,
+        requiereNuevaRevision: true,
+      }),
+    );
+
     return res.status(HttpStatusCode.Ok).json({
       message: "Servicio enviado a revisión",
       data: { _id: id },
@@ -150,13 +163,21 @@ export async function updateServicio(
       });
     }
 
-    const success = await updateServicio_put(id, req.body, req.userId);
+    const resultado = await updateServicio_put(id, req.body, req.userId);
 
-    if (!success) {
+    if (!resultado.encontrado) {
       return res.status(HttpStatusCode.NotFound).json({
         message: "Servicio no encontrado",
       });
     }
+
+    await dispararNotificacion(
+      notificarServicioPendiente({
+        servicioId: id,
+        estadoAnterior: resultado.estadoAnterior,
+        requiereNuevaRevision: resultado.requiereRevision,
+      }),
+    );
 
     return res.status(HttpStatusCode.Ok).json({
       message: "Servicio actualizado correctamente",
@@ -319,6 +340,19 @@ export async function revisarServicio(
           "Este servicio ya fue revisado desde otra sesión. Se actualizaron los datos.",
       });
     }
+
+    const motivo = typeof observacion === "string" ? observacion.trim() : undefined;
+    await dispararNotificacion(
+      notificarCambioAprobacion({
+        servicioId: id,
+        propietarioId: resultado.propietarioId,
+        estadoAnterior: "pendiente",
+        estadoNuevo: estado_aprobacion,
+        latitud: resultado.latitud,
+        longitud: resultado.longitud,
+        ...(estado_aprobacion === "rechazado" && motivo ? { motivo } : {}),
+      }),
+    );
 
     return res.status(HttpStatusCode.Ok).json({
       message:

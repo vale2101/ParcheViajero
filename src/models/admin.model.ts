@@ -50,6 +50,8 @@ function etapasEnriquecimiento(): Document[] {
         categoria: 0,
         municipio: 0,
         "propietario.password_hash": 0,
+        "propietario.tokenPush": 0,
+        "propietario.ubicacion": 0,
         "propietario.tipo_usuario_id": 0,
       },
     },
@@ -166,7 +168,9 @@ export async function listarUsuarios_get(
     );
   }
 
-  pipeline.push({ $project: { password_hash: 0, servicios: 0, tipo_usuario_id: 0 } });
+  pipeline.push({
+    $project: { password_hash: 0, tokenPush: 0, ubicacion: 0, servicios: 0, tipo_usuario_id: 0 },
+  });
 
   return db.collection("usuarios").aggregate(pipeline).toArray();
 }
@@ -181,7 +185,7 @@ export async function getUsuarioAdmin_get(id: string) {
       { $lookup: { from: "tipos_usuario", localField: "tipo_usuario_id", foreignField: "_id", as: "tipo" } },
       { $unwind: "$tipo" },
       { $addFields: { tipo_usuario: "$tipo.nombre" } },
-      { $project: { tipo: 0, password_hash: 0, tipo_usuario_id: 0 } },
+      { $project: { tipo: 0, password_hash: 0, tokenPush: 0, ubicacion: 0, tipo_usuario_id: 0 } },
     ])
     .toArray();
 

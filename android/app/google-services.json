@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "192089851063",
+    "project_id": "proyecto-7be82",
+    "storage_bucket": "proyecto-7be82.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:192089851063:android:83126d368ee894bd0eb932",
+        "android_client_info": {
+          "package_name": "com.valeh2101steam.parcheviajero"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqyn5VcDK5PL6Zlw88xm2XlAKxdMu-Hro"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

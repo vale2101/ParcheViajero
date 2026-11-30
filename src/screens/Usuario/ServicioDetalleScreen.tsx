@@ -381,30 +381,33 @@ export default function ServicioDetalleScreen() {
         </ScrollView>
 
         {!!servicio && (
-          <View style={[styles.barra, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <View style={[styles.barra, { paddingBottom: insets.bottom + 8 }]} collapsable={false}>
             {puedeResenar && (
-              <Pressable
-                onPress={() => setResenando(true)}
-                style={({ pressed }) => [styles.boton, styles.botonResena, pressed && styles.presionado]}
-                accessibilityRole="button"
-                accessibilityLabel="Dejar reseña">
-                <Text style={styles.textoResena}>Dejar reseña</Text>
-              </Pressable>
+              <View style={[styles.boton, styles.botonResena]} collapsable={false}>
+                <Pressable
+                  onPress={() => setResenando(true)}
+                  style={({ pressed }) => [styles.botonToque, pressed && styles.presionado]}
+                  android_ripple={{ color: '#0A2F5C' }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Dejar reseña">
+                  <Text style={styles.textoResena}>Dejar reseña</Text>
+                </Pressable>
+              </View>
             )}
-            <Pressable
-              onPress={comoLlegar}
-              disabled={!hayCoordenadas}
-              style={({ pressed }) => [
-                styles.boton,
-                styles.botonLlegar,
-                !hayCoordenadas && styles.deshabilitado,
-                pressed && hayCoordenadas && styles.presionado,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Cómo llegar"
-              accessibilityState={{ disabled: !hayCoordenadas }}>
-              <Text style={styles.textoLlegar}>Cómo llegar</Text>
-            </Pressable>
+            <View
+              style={[styles.boton, styles.botonLlegar, !hayCoordenadas && styles.deshabilitado]}
+              collapsable={false}>
+              <Pressable
+                onPress={comoLlegar}
+                disabled={!hayCoordenadas}
+                style={({ pressed }) => [styles.botonToque, pressed && hayCoordenadas && styles.presionado]}
+                android_ripple={hayCoordenadas ? { color: '#E8F0FD' } : undefined}
+                accessibilityRole="button"
+                accessibilityLabel="Cómo llegar"
+                accessibilityState={{ disabled: !hayCoordenadas }}>
+                <Text style={styles.textoLlegar}>Cómo llegar</Text>
+              </Pressable>
+            </View>
           </View>
         )}
 

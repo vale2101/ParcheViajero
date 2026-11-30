@@ -3,6 +3,7 @@ import { getServicios, type Servicio } from '../api/servicio';
 import { getCategorias, type Categoria } from '../api/categoria';
 import { getMunicipios, type Municipio } from '../api/municipio';
 import { getResenas, type Resena } from '../api/resena';
+import { suscribirResenasCambiadas } from '../utils/resenasSync';
 import { suscribirServiciosCambiados } from '../utils/serviciosSync';
 import { logError } from '../utils/errorApp';
 
@@ -50,15 +51,27 @@ export function useMapaData() {
 
     cargarDatos();
 
-    const unsuscribir = suscribirServiciosCambiados(() => {
+    const unsuscribirServicios = suscribirServiciosCambiados(() => {
       if (activo) {
         recargarServicios();
       }
     });
 
+    const unsuscribirResenas = suscribirResenasCambiadas(() => {
+      if (!activo) return;
+      void getResenas()
+        .then((resenasRes) => {
+          if (activo) setResenas(resenasRes.data);
+        })
+        .catch((e) => {
+          logError('No se pudieron actualizar las reseñas del mapa', e);
+        });
+    });
+
     return () => {
       activo = false;
-      unsuscribir();
+      unsuscribirServicios();
+      unsuscribirResenas();
     };
   }, [recargarServicios]);
 

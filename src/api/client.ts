@@ -141,6 +141,8 @@ export async function request<T>(
       method: finalMethod,
       headers: {
         'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache',
+        Pragma: 'no-cache',
         ...(savedToken
           ? { Authorization: `Bearer ${savedToken}` }
           : {}),

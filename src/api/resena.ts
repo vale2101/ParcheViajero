@@ -1,4 +1,5 @@
 import { request } from './client';
+import { notificarResenasCambiadas } from '../utils/resenasSync';
 
 export interface Resena {
   _id: string;
@@ -20,25 +21,35 @@ export interface CreateResenaInput {
 
 export type UpdateResenaInput = Partial<Pick<CreateResenaInput, 'calificacion' | 'comentario'>>;
 
+function sinCacheGet(path: string): string {
+  return `${path}?_ts=${Date.now()}`;
+}
+
 export async function getResenas(): Promise<{ data: Resena[] }> {
-  return request('/resenas/getResenas');
+  return request(sinCacheGet('/resenas/getResenas'));
 }
 
 export async function getResenasByServicio(servicioId: string): Promise<{ data: Resena[] }> {
-  return request(`/resenas/findResenasByServicio/${servicioId}`);
+  return request(sinCacheGet(`/resenas/findResenasByServicio/${servicioId}`));
 }
 
 export async function createResena(resena: CreateResenaInput): Promise<{ message: string }> {
-  return request('/resenas/createResena', resena, 'POST');
+  const resultado = await request<{ message: string }>('/resenas/createResena', resena, 'POST');
+  notificarResenasCambiadas();
+  return resultado;
 }
 
 export async function updateResena(
   id: string,
   cambios: UpdateResenaInput,
 ): Promise<{ message: string }> {
-  return request(`/resenas/updateResena/${id}`, cambios, 'PUT');
+  const resultado = await request<{ message: string }>(`/resenas/updateResena/${id}`, cambios, 'PUT');
+  notificarResenasCambiadas();
+  return resultado;
 }
 
 export async function deleteResena(id: string): Promise<{ message: string }> {
-  return request(`/resenas/delete/${id}`, undefined, 'DELETE');
+  const resultado = await request<{ message: string }>(`/resenas/delete/${id}`, undefined, 'DELETE');
+  notificarResenasCambiadas();
+  return resultado;
 }

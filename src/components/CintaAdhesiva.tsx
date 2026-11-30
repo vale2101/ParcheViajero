@@ -18,44 +18,49 @@ export default function CintaAdhesiva({
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[
-        {
-          position: 'absolute',
-          top: -5,
-          left: '50%',
-          marginLeft: -ancho / 2,
-          width: ancho,
-          height: alto,
-          borderRadius: 2,
-          backgroundColor: 'rgba(232, 214, 176, 0.94)',
-          borderWidth: 1,
-          borderColor: 'rgba(176, 148, 96, 0.38)',
-          transform: [{ rotate: rotacion }],
-          zIndex: 4,
-          overflow: 'hidden',
-        },
-        style,
-      ]}>
+      style={{
+        position: 'absolute',
+        top: -5,
+        left: 0,
+        right: 0,
+        alignItems: 'center',
+        zIndex: 4,
+      }}>
       <View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: alto * 0.42,
-          backgroundColor: 'rgba(255, 251, 241, 0.42)',
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          top: 0,
-          bottom: 0,
-          left: ancho * 0.3,
-          width: 5,
-          backgroundColor: 'rgba(255, 251, 241, 0.2)',
-        }}
-      />
+        style={[
+          {
+            width: ancho,
+            height: alto,
+            borderRadius: 2,
+            backgroundColor: '#E8D6B0',
+            borderWidth: 1,
+            borderColor: 'rgba(176, 148, 96, 0.38)',
+            transform: [{ rotate: rotacion }],
+            overflow: 'hidden',
+          },
+          style,
+        ]}>
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: alto * 0.42,
+            backgroundColor: 'rgba(255, 251, 241, 0.42)',
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: Math.round(ancho * 0.3),
+            width: 5,
+            backgroundColor: 'rgba(255, 251, 241, 0.2)',
+          }}
+        />
+      </View>
     </View>
   );
 }

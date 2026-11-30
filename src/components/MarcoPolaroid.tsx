@@ -25,6 +25,7 @@ export default function MarcoPolaroid({ children, ancho, alto, rotacion = '-7deg
     <View
       style={[
         {
+          position: 'relative',
           backgroundColor: '#FFFEFB',
           paddingTop: 5,
           paddingHorizontal: 5,

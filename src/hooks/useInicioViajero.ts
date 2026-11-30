@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { getCategorias, type Categoria } from '../api/categoria';
 import { getMunicipios, type Municipio } from '../api/municipio';
 import { getResenas, type Resena } from '../api/resena';
 import { getServicios, type Servicio } from '../api/servicio';
 import { logError, mensajeErrorUsuario } from '../utils/errorApp';
+import { suscribirResenasCambiadas } from '../utils/resenasSync';
 
 export function useInicioViajero() {
   const [servicios, setServicios] = useState<Servicio[]>([]);
@@ -36,9 +38,30 @@ export function useInicioViajero() {
     }
   }, []);
 
+  const recargarResenas = useCallback(async () => {
+    try {
+      const r = await getResenas();
+      setResenas(r.data);
+    } catch (e) {
+      logError('No se pudieron actualizar las reseñas del inicio', e);
+    }
+  }, []);
+
   useEffect(() => {
     void recargar();
   }, [recargar]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void recargarResenas();
+    }, [recargarResenas]),
+  );
+
+  useEffect(() => {
+    return suscribirResenasCambiadas(() => {
+      void recargarResenas();
+    });
+  }, [recargarResenas]);
 
   return { servicios, categorias, municipios, resenas, cargando, error, recargar };
 }

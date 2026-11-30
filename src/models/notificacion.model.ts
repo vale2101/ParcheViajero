@@ -1,6 +1,7 @@
-import { MongoServerError, ObjectId } from "mongodb";
+import { MongoServerError, ObjectId, type Filter } from "mongodb";
 import { mongoConnector } from "../db/connection.js";
 import type {
+  EstadoEnvio,
   INotificacion,
   NotificacionPublica,
   PaginaNotificaciones,
@@ -32,6 +33,14 @@ export async function asegurarIndicesNotificaciones(): Promise<void> {
       partialFilterExpression: { clave_idempotencia: { $type: "string" } },
     },
   );
+  await coleccion.createIndex(
+    { estado_envio: 1, proximo_intento: 1 },
+    { name: "envio_pendiente" },
+  );
+  await coleccion.createIndex(
+    { estado_envio: 1, aceptada_en: 1 },
+    { name: "recibo_pendiente" },
+  );
 
   indicesListos = true;
 }
@@ -50,8 +59,33 @@ function publicar(doc: INotificacion): NotificacionPublica | null {
   };
 }
 
-export async function guardarNotificacion_post(entrada: SolicitudNotificacion): Promise<ResultadoGuardado> {
-  if (!ObjectId.isValid(entrada.destinatarioId)) return "error";
+export type InsercionTrabajo =
+  | { resultado: "creada"; id: string }
+  | { resultado: "duplicada" }
+  | { resultado: "error" };
+
+export interface ActualizacionEnvio {
+  estado: EstadoEnvio;
+  intentos: number;
+  proximoIntento: Date;
+  reintentable: boolean;
+  ultimoError: string | null;
+  ticketId: string | null;
+  aceptadaEn: Date | null;
+  tokenEnvio: string | null;
+  consultaReciboEn: Date | null;
+}
+
+function coleccionNotificaciones() {
+  return mongoConnector.getDb().collection<INotificacion>(COLLECTION);
+}
+
+export async function insertarTrabajo_post(
+  entrada: SolicitudNotificacion,
+  ahora: Date,
+  reclamar: boolean,
+): Promise<InsercionTrabajo> {
+  if (!ObjectId.isValid(entrada.destinatarioId)) return { resultado: "error" };
 
   try {
     await asegurarIndicesNotificaciones();
@@ -63,20 +97,145 @@ export async function guardarNotificacion_post(entrada: SolicitudNotificacion): 
       mensaje: entrada.mensaje,
       datos: entrada.datos,
       leida: false,
-      fecha_creacion: new Date(),
+      fecha_creacion: ahora,
+      estado_envio: "pendiente",
+      intentos: 0,
+      proximo_intento: ahora,
+      reintentable: true,
       ...(entrada.claveIdempotencia ? { clave_idempotencia: entrada.claveIdempotencia } : {}),
+      ...(reclamar ? { reclamado_en: ahora } : {}),
     };
 
-    await mongoConnector.getDb().collection<INotificacion>(COLLECTION).insertOne(doc);
-    return "creada";
+    const insertado = await coleccionNotificaciones().insertOne(doc);
+    return { resultado: "creada", id: insertado.insertedId.toString() };
   } catch (error) {
-    if (error instanceof MongoServerError && error.code === 11000) return "duplicada";
+    if (error instanceof MongoServerError && error.code === 11000) return { resultado: "duplicada" };
     console.error(
       "No se pudo guardar la notificación:",
       error instanceof Error ? error.message : "error desconocido",
     );
-    return "error";
+    return { resultado: "error" };
   }
+}
+
+export async function guardarNotificacion_post(entrada: SolicitudNotificacion): Promise<ResultadoGuardado> {
+  const resultado = await insertarTrabajo_post(entrada, new Date(), false);
+  return resultado.resultado;
+}
+
+function filtroReclamable(ahora: Date, bloqueoMs: number, maxIntentos: number): Filter<INotificacion> {
+  return {
+    estado_envio: { $in: ["pendiente", "error"] },
+    reintentable: { $ne: false },
+    intentos: { $lt: maxIntentos },
+    proximo_intento: { $lte: ahora },
+    $or: [
+      { reclamado_en: { $exists: false } },
+      { reclamado_en: { $lte: new Date(ahora.getTime() - bloqueoMs) } },
+    ],
+  };
+}
+
+function documentoReclamado(resultado: unknown): INotificacion | null {
+  if (!resultado || typeof resultado !== "object") return null;
+  if ("value" in resultado) {
+    const value = (resultado as { value?: unknown }).value;
+    return value && typeof value === "object" ? (value as INotificacion) : null;
+  }
+  return "_id" in resultado ? (resultado as INotificacion) : null;
+}
+
+async function reclamarUno(filtro: Filter<INotificacion>, ahora: Date): Promise<INotificacion | null> {
+  const resultado: unknown = await coleccionNotificaciones().findOneAndUpdate(
+    filtro,
+    { $set: { reclamado_en: ahora } },
+    { sort: { proximo_intento: 1 }, returnDocument: "after" },
+  );
+  return documentoReclamado(resultado);
+}
+
+export async function reclamarPendientes_get(
+  ahora: Date,
+  limite: number,
+  bloqueoMs: number,
+  maxIntentos: number,
+): Promise<INotificacion[]> {
+  const trabajos: INotificacion[] = [];
+  const filtro = filtroReclamable(ahora, bloqueoMs, maxIntentos);
+  for (let i = 0; i < limite; i += 1) {
+    const doc = await reclamarUno(filtro, ahora);
+    if (!doc) break;
+    trabajos.push(doc);
+  }
+  return trabajos;
+}
+
+export async function reclamarClave_put(
+  clave: string,
+  ahora: Date,
+  bloqueoMs: number,
+  maxIntentos: number,
+): Promise<INotificacion | null> {
+  return reclamarUno({ ...filtroReclamable(ahora, bloqueoMs, maxIntentos), clave_idempotencia: clave }, ahora);
+}
+
+export async function actualizarEnvio_put(id: string, cambios: ActualizacionEnvio): Promise<void> {
+  if (!ObjectId.isValid(id)) return;
+
+  const set: Partial<INotificacion> = {
+    estado_envio: cambios.estado,
+    intentos: cambios.intentos,
+    proximo_intento: cambios.proximoIntento,
+    reintentable: cambios.reintentable,
+  };
+  const unset: Record<string, ""> = { reclamado_en: "" };
+
+  if (cambios.ultimoError === null) unset["ultimo_error"] = "";
+  else set.ultimo_error = cambios.ultimoError;
+  if (cambios.ticketId === null) unset["ticket_id"] = "";
+  else set.ticket_id = cambios.ticketId;
+  if (cambios.aceptadaEn === null) unset["aceptada_en"] = "";
+  else set.aceptada_en = cambios.aceptadaEn;
+  if (cambios.tokenEnvio === null) unset["token_envio"] = "";
+  else set.token_envio = cambios.tokenEnvio;
+  if (cambios.consultaReciboEn === null) unset["consulta_recibo_en"] = "";
+  else set.consulta_recibo_en = cambios.consultaReciboEn;
+
+  await coleccionNotificaciones().updateOne({ _id: new ObjectId(id) }, { $set: set, $unset: unset });
+}
+
+export async function reclamarRecibos_get(
+  ahora: Date,
+  limite: number,
+  esperaMs: number,
+  retencionMs: number,
+  intervaloMs: number,
+): Promise<INotificacion[]> {
+  const filtro: Filter<INotificacion> = {
+    estado_envio: "aceptada",
+    ticket_id: { $type: "string" },
+    aceptada_en: {
+      $lte: new Date(ahora.getTime() - esperaMs),
+      $gte: new Date(ahora.getTime() - retencionMs),
+    },
+    $or: [
+      { consulta_recibo_en: { $exists: false } },
+      { consulta_recibo_en: { $lte: new Date(ahora.getTime() - intervaloMs) } },
+    ],
+  };
+
+  const trabajos: INotificacion[] = [];
+  for (let i = 0; i < limite; i += 1) {
+    const resultado: unknown = await coleccionNotificaciones().findOneAndUpdate(
+      filtro,
+      { $set: { consulta_recibo_en: ahora } },
+      { sort: { aceptada_en: 1 }, returnDocument: "after" },
+    );
+    const doc = documentoReclamado(resultado);
+    if (!doc) break;
+    trabajos.push(doc);
+  }
+  return trabajos;
 }
 
 export async function listarNotificaciones_get(

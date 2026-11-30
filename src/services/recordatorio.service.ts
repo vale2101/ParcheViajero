@@ -73,8 +73,9 @@ function variacion(usuarioId: string, fecha: string): (typeof MENSAJES)[number] 
 export interface ResumenRecordatorio {
   ejecutado: boolean;
   motivo?: "fuera_de_horario";
-  enviados: number;
-  duplicados: number;
+  aceptadas: number;
+  omitidas: number;
+  fallidas: number;
 }
 
 interface EjecucionConfigurable {
@@ -113,7 +114,7 @@ export async function ejecutarRecordatorioViernes(): Promise<ResumenRecordatorio
   const ahora = deps.ahora();
 
   if (!esVentanaRecordatorio(ahora)) {
-    return { ejecutado: false, motivo: "fuera_de_horario", enviados: 0, duplicados: 0 };
+    return { ejecutado: false, motivo: "fuera_de_horario", aceptadas: 0, omitidas: 0, fallidas: 0 };
   }
 
   const fecha = fechaEnBogota(ahora).fecha;
@@ -122,11 +123,12 @@ export async function ejecutarRecordatorioViernes(): Promise<ResumenRecordatorio
     viajeros = await deps.listarViajeros();
   } catch (error) {
     console.error("No se pudieron listar los viajeros del recordatorio:", textoError(error));
-    return { ejecutado: true, enviados: 0, duplicados: 0 };
+    return { ejecutado: true, aceptadas: 0, omitidas: 0, fallidas: 0 };
   }
 
-  let enviados = 0;
-  let duplicados = 0;
+  let aceptadas = 0;
+  let omitidas = 0;
+  let fallidas = 0;
 
   for (const viajeroId of viajeros) {
     const mensaje = variacion(viajeroId, fecha);
@@ -140,12 +142,14 @@ export async function ejecutarRecordatorioViernes(): Promise<ResumenRecordatorio
         datos: { tipo: "RECORDATORIO_VIERNES" },
         claveIdempotencia: `${viajeroId}|RECORDATORIO_VIERNES|${fecha}`,
       });
-      if (resultado.resultado === "omitida" && resultado.motivo === "duplicada") duplicados += 1;
-      else enviados += 1;
+      if (resultado.resultado === "aceptada") aceptadas += 1;
+      else if (resultado.resultado === "omitida") omitidas += 1;
+      else fallidas += 1;
     } catch (error) {
+      fallidas += 1;
       console.error("Fallo el recordatorio de un viajero:", textoError(error));
     }
   }
 
-  return { ejecutado: true, enviados, duplicados };
+  return { ejecutado: true, aceptadas, omitidas, fallidas };
 }

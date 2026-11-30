@@ -16,6 +16,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { subirImagen, borrarImagen } from "../utils/cloudinary.js";
 import { actualizarUbicacionUsuario } from "../services/ubicacion.service.js";
+import { registrarTokenPush } from "../services/tokenPush.service.js";
 
 const secretKey: string = process.env.JWT_SECRET ?? "";
 
@@ -330,8 +331,26 @@ export async function actualizarUbicacion(req: Request, res: Response): Promise<
   }
 }
 
-export function logoutUsuario(req: Request, res: Response): Response {
+function userIdDeSesion(req: Request): string | null {
+  if (req.userId) return req.userId;
+  const crudo = req.cookies?.token ?? req.headers.authorization?.replace(/^Bearer\s+/i, "");
+  if (!crudo) return null;
   try {
+    const decoded = jwt.verify(crudo, secretKey);
+    if (typeof decoded === "string" || typeof decoded.userId !== "string") return null;
+    return decoded.userId;
+  } catch {
+    return null;
+  }
+}
+
+export async function logoutUsuario(req: Request, res: Response): Promise<Response> {
+  try {
+    const userId = userIdDeSesion(req);
+    if (userId) {
+      await registrarTokenPush(userId, null);
+    }
+
     res.clearCookie("token", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -341,7 +360,10 @@ export function logoutUsuario(req: Request, res: Response): Response {
 
     return res.status(HttpStatusCode.Ok).json({ message: "Logout exitoso" });
   } catch (error) {
-    console.error(error);
+    console.error(
+      "Error al cerrar sesión:",
+      error instanceof Error ? error.message : "error interno",
+    );
     return res.status(HttpStatusCode.InternalServerError).json({ message: "Error al cerrar sesión" });
   }
 }

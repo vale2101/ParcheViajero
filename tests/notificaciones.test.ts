@@ -20,7 +20,17 @@ import {
   type RepositorioUbicacion,
 } from "../src/services/ubicacion.service.js";
 import { configurarBandeja, restaurarBandeja } from "../src/services/bandeja.service.js";
-import { enviarNotificacion, type DependenciasNotificacion } from "../src/services/notificacion.service.js";
+import {
+  encolarNotificacion,
+  enviarNotificacion,
+  procesarEnviosPendientes,
+  procesarRecibos,
+  type ActualizacionTrabajo,
+  type ColaNotificaciones,
+  type DependenciasNotificacion,
+  type TrabajoNotificacion,
+} from "../src/services/notificacion.service.js";
+import { esperaReintentoMs, ESPERA_RECIBO_MS, MAX_INTENTOS, puedeReclamarse } from "../src/services/expoPush.service.js";
 import {
   debeNotificarPendiente,
   debeNotificarRevision,
@@ -173,6 +183,7 @@ function entorno(opciones?: {
   existe?: boolean;
   fallo?: boolean;
   device?: boolean;
+  fetch?: (url: string, init?: RequestInit) => Promise<Response>;
 }) {
   const notas: SolicitudNotificacion[] = [];
   const claves = new Set<string>();
@@ -196,8 +207,11 @@ function entorno(opciones?: {
       notas.push(doc);
       return "creada";
     },
-    async fetchImpl(_url, init) {
-      llamadas.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+    async fetchImpl(url, init) {
+      if (!opciones?.fetch) {
+        llamadas.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      }
+      if (opciones?.fetch) return opciones.fetch(String(url), init);
       if (opciones?.fallo) throw new Error("Expo no responde");
       if (opciones?.device) {
         return new Response(
@@ -314,6 +328,24 @@ describe("registro del token push", () => {
     const respuesta = await putJson("/api/auth/token-push", { tokenPush: TOKEN_A }, firmar("nadie"));
     assert.equal(respuesta.status, 404);
   });
+
+  test("el logout autenticado quita el token solo de esa cuenta", async () => {
+    await putJson("/api/auth/token-push", { tokenPush: TOKEN_A }, firmar("usuario-1"));
+    await putJson("/api/auth/token-push", { tokenPush: TOKEN_B }, firmar("usuario-2"));
+
+    const anonimo = await fetch(`${base}/api/usuarios/logout`, { method: "POST" });
+    assert.equal(anonimo.status, 200);
+    assert.equal(memoriaTokens.ver("usuario-1"), TOKEN_A);
+    assert.equal(memoriaTokens.ver("usuario-2"), TOKEN_B);
+
+    const baja = await fetch(`${base}/api/usuarios/logout`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${firmar("usuario-1")}` },
+    });
+    assert.equal(baja.status, 200);
+    assert.equal(memoriaTokens.ver("usuario-1"), null);
+    assert.equal(memoriaTokens.ver("usuario-2"), TOKEN_B);
+  });
 });
 
 describe("ubicación autorizada", () => {
@@ -375,6 +407,9 @@ describe("envío centralizado", () => {
     assert.equal(notas.length, 1);
     assert.equal(llamadas.length, 1);
     assert.equal(llamadas[0]?.["to"], TOKEN_A);
+    assert.equal(llamadas[0]?.["sound"], "default");
+    assert.equal(llamadas[0]?.["channelId"], "default");
+    assert.equal(llamadas[0]?.["priority"], "high");
     assert.equal(JSON.stringify(llamadas).includes("latitud"), false);
   });
 
@@ -652,8 +687,11 @@ describe("recordatorio de los viernes", () => {
     restaurarEjecucionRecordatorio();
 
     assert.equal(primero.ejecutado, true);
-    assert.equal(primero.enviados, 1);
-    assert.equal(segundo.duplicados, 1);
+    assert.equal(primero.aceptadas, 1);
+    assert.equal(primero.fallidas, 0);
+    assert.equal(primero.omitidas, 0);
+    assert.equal(segundo.omitidas, 1);
+    assert.equal(segundo.aceptadas, 0);
     assert.equal(notas.length, 1);
     assert.equal(notas[0]?.tipo, "RECORDATORIO_VIERNES");
     assert.equal(notas[0]?.destinatarioId, "viajero-1");
@@ -789,6 +827,348 @@ describe("recordatorio por HTTP", () => {
     assert.equal(respuesta.status, 200);
     assert.equal(json.ejecutado, false);
     assert.equal(consultas, 0);
+  });
+});
+
+function copiaTrabajo(trabajo: TrabajoNotificacion): TrabajoNotificacion {
+  return {
+    ...trabajo,
+    solicitud: { ...trabajo.solicitud, datos: { ...trabajo.solicitud.datos } },
+  };
+}
+
+function colaEnMemoria(): ColaNotificaciones & { items: TrabajoNotificacion[] } {
+  const items: TrabajoNotificacion[] = [];
+  let secuencia = 0;
+
+  function reclamarDisponible(
+    ahoraMs: number,
+    coincide: (trabajo: TrabajoNotificacion) => boolean,
+  ): TrabajoNotificacion | null {
+    const encontrado = items.find(
+      (trabajo) => coincide(trabajo) && puedeReclamarse(trabajo, ahoraMs),
+    );
+    if (!encontrado) return null;
+    encontrado.reclamadoEnMs = ahoraMs;
+    return copiaTrabajo(encontrado);
+  }
+
+  return {
+    items,
+    async crear(solicitud, ahoraMs, reclamar) {
+      if (
+        solicitud.claveIdempotencia &&
+        items.some((trabajo) => trabajo.solicitud.claveIdempotencia === solicitud.claveIdempotencia)
+      ) {
+        return { resultado: "duplicada" };
+      }
+      secuencia += 1;
+      const trabajo: TrabajoNotificacion = {
+        id: `nota-${secuencia}`,
+        solicitud: { ...solicitud, datos: { ...solicitud.datos } },
+        estado: "pendiente",
+        intentos: 0,
+        proximoIntentoMs: ahoraMs,
+        reintentable: true,
+        reclamadoEnMs: reclamar ? ahoraMs : null,
+        ticketId: null,
+        ultimoError: null,
+        aceptadaEnMs: null,
+        consultaReciboEnMs: null,
+        tokenEnvio: null,
+      };
+      items.push(trabajo);
+      return { resultado: "creada", trabajo: copiaTrabajo(trabajo) };
+    },
+    async reclamarPendientes(ahoraMs, limite) {
+      const salida: TrabajoNotificacion[] = [];
+      for (let i = 0; i < limite; i += 1) {
+        const trabajo = reclamarDisponible(ahoraMs, () => true);
+        if (!trabajo) break;
+        salida.push(trabajo);
+      }
+      return salida;
+    },
+    async reclamarClave(clave, ahoraMs) {
+      return reclamarDisponible(ahoraMs, (trabajo) => trabajo.solicitud.claveIdempotencia === clave);
+    },
+    async actualizar(id, cambios: ActualizacionTrabajo) {
+      const trabajo = items.find((actual) => actual.id === id);
+      if (!trabajo) return;
+      trabajo.estado = cambios.estado;
+      trabajo.intentos = cambios.intentos;
+      trabajo.proximoIntentoMs = cambios.proximoIntentoMs;
+      trabajo.reintentable = cambios.reintentable;
+      trabajo.ultimoError = cambios.ultimoError;
+      trabajo.ticketId = cambios.ticketId;
+      trabajo.aceptadaEnMs = cambios.aceptadaEnMs;
+      trabajo.consultaReciboEnMs = cambios.consultaReciboEnMs;
+      trabajo.tokenEnvio = cambios.tokenEnvio;
+      trabajo.reclamadoEnMs = null;
+    },
+    async reclamarRecibos(ahoraMs, limite) {
+      const listos = items.filter((trabajo) => {
+        if (trabajo.estado !== "aceptada" || !trabajo.ticketId || trabajo.aceptadaEnMs === null) return false;
+        const edad = ahoraMs - trabajo.aceptadaEnMs;
+        if (edad < ESPERA_RECIBO_MS || edad > 24 * 60 * 60 * 1000) return false;
+        if (trabajo.consultaReciboEnMs !== null && ahoraMs - trabajo.consultaReciboEnMs < 15 * 60 * 1000) {
+          return false;
+        }
+        return true;
+      });
+      return listos.slice(0, limite).map((trabajo) => {
+        trabajo.consultaReciboEnMs = ahoraMs;
+        return copiaTrabajo(trabajo);
+      });
+    },
+  };
+}
+
+function solicitudBase(clave?: string): Parameters<typeof enviarNotificacion>[0] {
+  return {
+    destinatarioId: "negocio-1",
+    tipoDestinatario: "negocio",
+    tipo: "SERVICIO_APROBADO",
+    titulo: "¡Tu servicio fue aprobado!",
+    mensaje: "Tu servicio ya fue aprobado y está disponible para los viajeros.",
+    datos: { tipo: "SERVICIO_APROBADO", servicioId: "serv-1" },
+    ...(clave ? { claveIdempotencia: clave } : {}),
+  };
+}
+
+describe("clasificación de respuestas de Expo", () => {
+  async function clasificar(status: number, cuerpo: unknown) {
+    const { enviar } = entorno({
+      fetch: async () => new Response(JSON.stringify(cuerpo), { status }),
+    });
+    return enviar(solicitudBase());
+  }
+
+  test("solo un ticket con status ok queda aceptado", async () => {
+    const resultado = await clasificar(200, { data: [{ status: "ok", id: "ticket-ok" }] });
+    assert.equal(resultado.resultado, "aceptada");
+    assert.equal("ticketId" in resultado && resultado.ticketId, "ticket-ok");
+  });
+
+  test("identifica InvalidCredentials, MessageTooBig y MessageRateExceeded", async () => {
+    const credenciales = await clasificar(401, { errors: [{ code: "UNAUTHORIZED" }] });
+    assert.equal(credenciales.resultado, "error_expo");
+    assert.equal("codigo" in credenciales && credenciales.codigo, "InvalidCredentials");
+    assert.equal("reintentable" in credenciales && credenciales.reintentable, false);
+
+    const grande = await clasificar(200, {
+      data: [{ status: "error", details: { error: "MessageTooBig" } }],
+    });
+    assert.equal(grande.resultado, "error_expo");
+    assert.equal("codigo" in grande && grande.codigo, "MessageTooBig");
+    assert.equal("reintentable" in grande && grande.reintentable, false);
+
+    const ritmo = await clasificar(200, {
+      data: [{ status: "error", details: { error: "MessageRateExceeded" } }],
+    });
+    assert.equal(ritmo.resultado, "error_expo");
+    assert.equal("codigo" in ritmo && ritmo.codigo, "MessageRateExceeded");
+    assert.equal("reintentable" in ritmo && ritmo.reintentable, true);
+  });
+
+  test("un HTTP 200 sin ticket no se trata como éxito", async () => {
+    const resultado = await clasificar(200, {});
+    assert.notEqual(resultado.resultado, "aceptada");
+    assert.equal(resultado.resultado, "error_comunicacion");
+    assert.equal("codigo" in resultado && resultado.codigo, "malformada");
+  });
+});
+
+describe("cola, reintentos y recibos", () => {
+  function depsDe(
+    cola: ReturnType<typeof colaEnMemoria>,
+    opciones: {
+      ahora: () => number;
+      fetchImpl: DependenciasNotificacion["fetchImpl"];
+      token?: string | null;
+      alEliminar?: (token: string) => void;
+    },
+  ): DependenciasNotificacion {
+    return {
+      cola,
+      ahora: opciones.ahora,
+      async buscarToken() {
+        const token = opciones.token === undefined ? TOKEN_A : opciones.token;
+        return { existe: true, token };
+      },
+      async eliminarTokenInvalido(_id, token) {
+        opciones.alEliminar?.(token);
+      },
+      async guardarNotificacion() {
+        return "creada";
+      },
+      fetchImpl: opciones.fetchImpl,
+    };
+  }
+
+  test("encolar no llama a Expo y un ciclo posterior recupera el trabajo", async () => {
+    const cola = colaEnMemoria();
+    let llamadas = 0;
+    const deps = depsDe(cola, {
+      ahora: () => 1_000,
+      fetchImpl: async (_url, init) => {
+        llamadas += 1;
+        const cuerpo = JSON.parse(String(init?.body)) as {
+          channelId?: string;
+          priority?: string;
+          sound?: string;
+          to?: string;
+        };
+        assert.equal(cuerpo.to, TOKEN_A);
+        assert.equal(cuerpo.sound, "default");
+        assert.equal(cuerpo.channelId, "default");
+        assert.equal(cuerpo.priority, "high");
+        return new Response(JSON.stringify({ data: [{ status: "ok", id: "ticket-recup" }] }), { status: 200 });
+      },
+    });
+
+    const encolada = await encolarNotificacion(solicitudBase("clave-recup"), deps);
+    assert.equal(encolada.resultado, "encolada");
+    assert.equal(llamadas, 0);
+    assert.equal(cola.items.length, 1);
+    assert.equal(cola.items[0]?.estado, "pendiente");
+
+    await procesarEnviosPendientes(deps);
+    assert.equal(llamadas, 1);
+    assert.equal(cola.items.length, 1);
+    assert.equal(cola.items[0]?.estado, "aceptada");
+    assert.equal(cola.items[0]?.ticketId, "ticket-recup");
+  });
+
+  test("reintenta un fallo de red sin duplicar el documento", async () => {
+    const cola = colaEnMemoria();
+    let ahora = 10_000;
+    let llamadas = 0;
+    const deps = depsDe(cola, {
+      ahora: () => ahora,
+      fetchImpl: async () => {
+        llamadas += 1;
+        if (llamadas === 1) throw new Error("red");
+        return new Response(JSON.stringify({ data: [{ status: "ok", id: "ticket-2" }] }), { status: 200 });
+      },
+    });
+
+    const fallo = await enviarNotificacion(solicitudBase("clave-reintento"), deps);
+    assert.equal(fallo.resultado, "error_comunicacion");
+    assert.equal(cola.items.length, 1);
+
+    const temprano = await enviarNotificacion(solicitudBase("clave-reintento"), deps);
+    assert.equal(temprano.resultado, "omitida");
+    assert.equal(llamadas, 1);
+
+    ahora += esperaReintentoMs(1);
+    const resumen = await procesarEnviosPendientes(deps);
+    assert.equal(resumen.aceptadas, 1);
+    assert.equal(llamadas, 2);
+    assert.equal(cola.items.length, 1);
+    assert.equal(cola.items[0]?.estado, "aceptada");
+  });
+
+  test("se detiene al llegar al límite de intentos", async () => {
+    const cola = colaEnMemoria();
+    let ahora = 10_000;
+    let llamadas = 0;
+    const deps = depsDe(cola, {
+      ahora: () => ahora,
+      fetchImpl: async () => {
+        llamadas += 1;
+        throw new Error("red");
+      },
+    });
+
+    await enviarNotificacion(solicitudBase("clave-limite"), deps);
+    for (let intento = 1; intento < MAX_INTENTOS; intento += 1) {
+      ahora += esperaReintentoMs(intento);
+      await procesarEnviosPendientes(deps);
+    }
+
+    assert.equal(llamadas, MAX_INTENTOS);
+    assert.equal(cola.items.length, 1);
+    assert.equal(cola.items[0]?.reintentable, false);
+
+    ahora += esperaReintentoMs(MAX_INTENTOS);
+    await procesarEnviosPendientes(deps);
+    assert.equal(llamadas, MAX_INTENTOS);
+  });
+
+  test("un recibo DeviceNotRegistered elimina el token de ese envío", async () => {
+    const cola = colaEnMemoria();
+    const eliminados: string[] = [];
+    let ahora = 50_000;
+    const deps = depsDe(cola, {
+      ahora: () => ahora,
+      alEliminar: (token) => {
+        eliminados.push(token);
+      },
+      fetchImpl: async (url) => {
+        if (String(url).includes("getReceipts")) {
+          return new Response(
+            JSON.stringify({
+              data: {
+                "ticket-r": { status: "error", details: { error: "DeviceNotRegistered" } },
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response(JSON.stringify({ data: [{ status: "ok", id: "ticket-r" }] }), { status: 200 });
+      },
+    });
+
+    await enviarNotificacion(solicitudBase("clave-recibo"), deps);
+    assert.equal(cola.items[0]?.estado, "aceptada");
+    assert.equal(await procesarRecibos(deps).then((resumen) => resumen.consultados), 0);
+
+    ahora += ESPERA_RECIBO_MS + 1_000;
+    const resumen = await procesarRecibos(deps);
+    assert.equal(resumen.fallidas, 1);
+    assert.equal(resumen.entregadas, 0);
+    assert.equal(cola.items.length, 1);
+    assert.equal(cola.items[0]?.estado, "error");
+    assert.equal(cola.items[0]?.reintentable, false);
+    assert.deepEqual(eliminados, [TOKEN_A]);
+  });
+
+  test("un recibo correcto marca entregada sin significar que Android lo mostró", async () => {
+    const cola = colaEnMemoria();
+    let ahora = 80_000;
+    const deps = depsDe(cola, {
+      ahora: () => ahora,
+      fetchImpl: async (url) => {
+        if (String(url).includes("getReceipts")) {
+          return new Response(
+            JSON.stringify({ data: { "ticket-ok": { status: "ok" } } }),
+            { status: 200 },
+          );
+        }
+        return new Response(JSON.stringify({ data: [{ status: "ok", id: "ticket-ok" }] }), { status: 200 });
+      },
+    });
+
+    await enviarNotificacion(solicitudBase("clave-entregada"), deps);
+    ahora += ESPERA_RECIBO_MS + 1_000;
+    const resumen = await procesarRecibos(deps);
+    assert.equal(resumen.entregadas, 1);
+    assert.equal(cola.items[0]?.estado, "entregada");
+  });
+
+  test("el recordatorio no cuenta un error de Expo como aceptación", async () => {
+    const { enviar } = entorno({ fallo: true });
+    configurarEjecucionRecordatorio({
+      ahora: () => VIERNES_9_BOGOTA,
+      listarViajeros: async () => ["viajero-9"],
+      enviar,
+    });
+    const resumen = await ejecutarRecordatorioViernes();
+    restaurarEjecucionRecordatorio();
+    assert.equal(resumen.aceptadas, 0);
+    assert.equal(resumen.omitidas, 0);
+    assert.equal(resumen.fallidas, 1);
   });
 });
 

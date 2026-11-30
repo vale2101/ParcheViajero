@@ -10,6 +10,9 @@ export type TipoEventoNotificacion =
   | "NUEVO_SERVICIO_CERCANO"
   | "RECORDATORIO_VIERNES";
 
+/** Estado del envío a Expo. `entregada` significa que el recibo de Expo fue correcto, no que Android ya lo mostró. */
+export type EstadoEnvio = "pendiente" | "aceptada" | "error" | "entregada";
+
 export interface INotificacion {
   _id?: ObjectId;
   destinatario_id: ObjectId;
@@ -21,6 +24,17 @@ export interface INotificacion {
   leida: boolean;
   fecha_creacion: Date;
   clave_idempotencia?: string;
+  estado_envio?: EstadoEnvio;
+  intentos?: number;
+  proximo_intento?: Date;
+  reintentable?: boolean;
+  ticket_id?: string;
+  ultimo_error?: string;
+  aceptada_en?: Date;
+  consulta_recibo_en?: Date;
+  reclamado_en?: Date;
+  /** Token usado en el intento aceptado. No se devuelve en la API. Sirve para no borrar un token nuevo. */
+  token_envio?: string;
 }
 
 export interface SolicitudNotificacion {

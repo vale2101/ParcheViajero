@@ -9,7 +9,7 @@ import {
 } from "../models/usuario.model.js";
 import { RADIO_NOTIFICACION_KM, estaDentroDelRadio } from "../utils/distancia.js";
 import { ubicacionVigente, vigenciaUbicacionHoras } from "../utils/ubicacionVigencia.js";
-import { enviarNotificacion, type ResultadoNotificacion } from "./notificacion.service.js";
+import { encolarNotificacion, type ResultadoNotificacion } from "./notificacion.service.js";
 
 export interface DependenciasEventos {
   enviar: (solicitud: SolicitudNotificacion) => Promise<ResultadoNotificacion>;
@@ -28,7 +28,7 @@ export type ResumenEvento =
   | { resultado: "procesada"; envios: number };
 
 const dependenciasReales = (): DependenciasEventos => ({
-  enviar: (solicitud) => enviarNotificacion(solicitud),
+  enviar: (solicitud) => encolarNotificacion(solicitud),
   listarAdmins: () => listarIdsPorTipo_get("admin"),
   contextoResena: async (autorId, servicioId) => {
     const [propietarioId, tipo] = await Promise.all([
@@ -119,7 +119,7 @@ async function enviarSilencioso(
     return await deps.enviar(solicitud);
   } catch (error) {
     console.error("Fallo al enviar la notificación:", textoError(error));
-    return { resultado: "error_comunicacion", persistida: false };
+    return { resultado: "error_comunicacion", persistida: false, codigo: "conexion" };
   }
 }
 

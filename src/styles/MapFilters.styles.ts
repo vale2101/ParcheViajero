@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, sombra, spacing } from './theme';
+import { borderWidths, colors, fontSizes, fontWeights, radius, sombra, spacing } from './theme';
 
 export const styles = StyleSheet.create({
   overlay: {
@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
     left: 0,
     right: 0,
     paddingTop: spacing.md,
-    gap: 10,
+    gap: spacing.base,
     zIndex: 2,
   },
   searchBar: {
@@ -18,19 +18,19 @@ export const styles = StyleSheet.create({
     gap: spacing.sm,
     borderRadius: radius.xl,
     backgroundColor: colors.superficie,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.borde,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     ...sombra,
   },
-  searchIcon: { fontSize: 14 },
-  searchInput: { flex: 1, fontSize: 14, color: colors.texto },
+  searchIcon: { fontSize: fontSizes.base },
+  searchInput: { flex: 1, fontSize: fontSizes.base, color: colors.texto },
   chipsScroll: { flexGrow: 0 },
   chipsRow: { paddingHorizontal: spacing.lg, gap: spacing.sm, alignItems: 'center' },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(18, 59, 121, 0.35)',
+    backgroundColor: colors.azulFiltro,
     justifyContent: 'flex-end',
   },
   sheet: {
@@ -40,8 +40,8 @@ export const styles = StyleSheet.create({
     padding: spacing.xl,
     maxHeight: '60%',
   },
-  sheetTitle: { fontSize: 16, fontWeight: '700', color: colors.azul, marginBottom: spacing.md },
-  option: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.borde },
-  optionText: { fontSize: 15, color: colors.texto },
-  optionTextActive: { color: colors.azul, fontWeight: '700' },
+  sheetTitle: { fontSize: fontSizes.xl, fontWeight: fontWeights.bold, color: colors.azul, marginBottom: spacing.md },
+  option: { paddingVertical: spacing.inset, borderBottomWidth: 1, borderBottomColor: colors.borde },
+  optionText: { fontSize: fontSizes.lg, color: colors.texto },
+  optionTextActive: { color: colors.azul, fontWeight: fontWeights.bold },
 });

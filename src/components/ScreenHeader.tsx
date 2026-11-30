@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,7 +27,7 @@ export default function ScreenHeader({ onPressMenu, style }: Props) {
           hitSlop={8}
           accessibilityLabel="Abrir menú"
           style={[styles.menuButton, { top: insets.top + 10 }]}>
-          <Ionicons name="settings-outline" size={24} color="#1E3A8A" />
+          <Ionicons name="settings-outline" size={24} color={colors.azulTitulo} />
         </Pressable>
       )}
     </View>

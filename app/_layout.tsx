@@ -1,3 +1,4 @@
+import { colors } from '../src/styles/theme';
 import { Image } from 'expo-image';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -73,7 +74,7 @@ function Navigator() {
       </Stack.Protected>
 
       <Stack.Protected guard={!user && !isGuest}>
-        <Stack.Screen name="(auth)" options={{ animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+        <Stack.Screen name="(auth)" options={{ animation: 'fade', contentStyle: { backgroundColor: colors.transparente } }} />
       </Stack.Protected>
 
 

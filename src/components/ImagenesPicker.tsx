@@ -1,3 +1,4 @@
+import { borderWidths, colors, fontSizes, fontWeights, opacity, radius, spacing } from '../styles/theme';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Foto from './Foto';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,21 +33,21 @@ export default function ImagenesPicker({ fotos, ocupado, aviso, onAgregar, onQui
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel="Quitar imagen">
-              <Ionicons name="close" size={16} color="#fff" />
+              <Ionicons name="close" size={16} color={colors.blanco} />
             </Pressable>
           </View>
         ))}
       </View>
 
       <Pressable
-        style={[s.add, (lleno || ocupado) && { opacity: 0.5 }]}
+        style={[s.add, (lleno || ocupado) && { opacity: opacity.media }]}
         onPress={onAgregar}
         disabled={lleno || ocupado}
         accessibilityRole="button">
         {ocupado ? (
-          <ActivityIndicator color="#0147B9" />
+          <ActivityIndicator color={colors.azulMarca} />
         ) : (
-          <Ionicons name="images-outline" size={20} color="#0147B9" />
+          <Ionicons name="images-outline" size={20} color={colors.azulMarca} />
         )}
         <Text style={s.addText}>
           {ocupado ? 'Procesando…' : `Agregar fotos (${fotos.length}/${MAX_IMAGENES})`}
@@ -59,10 +60,10 @@ export default function ImagenesPicker({ fotos, ocupado, aviso, onAgregar, onQui
 }
 
 const s = StyleSheet.create({
-  box: { gap: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  box: { gap: spacing.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.base },
   thumbWrap: { width: 96, height: 96 },
-  thumb: { width: 96, height: 96, borderRadius: 12 },
+  thumb: { width: 96, height: 96, borderRadius: radius.md },
   remove: {
     position: 'absolute',
     top: 4,
@@ -70,7 +71,7 @@ const s = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: 'rgba(0,0,0,0.65)',
+    backgroundColor: colors.fotoVelo,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -78,14 +79,14 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: spacing.sm,
     minHeight: 50,
-    borderRadius: 14,
-    borderWidth: 2,
+    borderRadius: radius.control,
+    borderWidth: borderWidths.thick,
     borderStyle: 'dashed',
-    borderColor: '#0147B9',
-    backgroundColor: '#FAF4E4',
+    borderColor: colors.azulMarca,
+    backgroundColor: colors.superficieCalida,
   },
-  addText: { fontSize: 15, fontWeight: '600', color: '#0147B9' },
-  aviso: { fontSize: 12, color: '#B45309' },
+  addText: { fontSize: fontSizes.lg, fontWeight: fontWeights.semibold, color: colors.azulMarca },
+  aviso: { fontSize: fontSizes.sm, color: colors.ambar },
 });

@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import {
   FlatList,
   Modal,
@@ -121,7 +122,7 @@ export default function ServicioReviewModal({
                   value={comentario}
                   onChangeText={setComentario}
                   placeholder="¿Qué tal estuvo tu experiencia?"
-                  placeholderTextColor="#a3a3a3"
+                  placeholderTextColor={colors.placeholderGris}
                   multiline
                   numberOfLines={3}
                 />

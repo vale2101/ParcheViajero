@@ -1,3 +1,4 @@
+import { colors, spacing } from '../src/styles/theme';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Button from '../src/components/Button';
@@ -64,5 +65,5 @@ return (
 }
 
 const styles = StyleSheet.create({
-screen: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#FDFBF6' },
+screen: { flex: 1, justifyContent: 'center', padding: spacing.xl, backgroundColor: colors.cremaPapel },
 });

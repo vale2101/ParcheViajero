@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { Servicio } from '../api/servicio';
 import { formatearPrecioCOP } from '../utils/formatoServicio';
 import { getCategoriaVisual } from '../utils/categoriaVisual';
-import { colors } from '../styles/theme';
+import { colors, opacity, rotations, spacing } from '../styles/theme';
 import { styles } from '../styles/ServicioSwipeDeck.styles';
 import Button from './Button';
 import EmptyState from './EmptyState';
@@ -119,7 +119,7 @@ export default function ServicioSwipeDeck({
 
   if (!tope) {
     return (
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: spacing.md }}>
         <EmptyState
           icono="sparkles-outline"
           mensaje="Se acabaron las tarjetas. Vuelve a verlas o explora el mapa."
@@ -133,7 +133,7 @@ export default function ServicioSwipeDeck({
 
   const rotacion = x.interpolate({
     inputRange: [-width, 0, width],
-    outputRange: ['-14deg', '0deg', '14deg'],
+    outputRange: [rotations.ampliaNegativa, rotations.recto, rotations.amplia],
   });
   const opacidadSi = x.interpolate({
     inputRange: [18, 100],
@@ -177,7 +177,7 @@ export default function ServicioSwipeDeck({
                 height: altoCarta,
                 top: peek * 2,
                 transform: [{ scale: 0.86 }],
-                opacity: 0.5,
+                opacity: opacity.media,
               },
             ]}>
             <Tarjeta {...datosDe(tercero)} />
@@ -193,7 +193,7 @@ export default function ServicioSwipeDeck({
                 height: altoCarta,
                 top: peek,
                 transform: [{ scale: 0.92 }],
-                opacity: 0.78,
+                opacity: opacity.elevada,
               },
             ]}>
             <Tarjeta {...datosDe(siguiente)} />
@@ -295,7 +295,7 @@ function IconoAccion({
           justifyContent: 'center',
           opacity: opacidad,
         }}>
-        <Ionicons name={name} size={size} color="#fff" />
+        <Ionicons name={name} size={size} color={colors.blanco} />
       </Animated.View>
     </View>
   );
@@ -332,10 +332,10 @@ function Tarjeta({
       <View pointerEvents="none" style={styles.velo3} />
 
       {selloPasar && (
-        <Animated.View pointerEvents="none" style={[styles.tinte, { backgroundColor: 'rgba(18, 59, 121, 0.12)', opacity: selloPasar }]} />
+        <Animated.View pointerEvents="none" style={[styles.tinte, { backgroundColor: colors.tintePasar, opacity: selloPasar }]} />
       )}
       {selloFavorito && (
-        <Animated.View pointerEvents="none" style={[styles.tinte, { backgroundColor: 'rgba(233, 184, 91, 0.18)', opacity: selloFavorito }]} />
+        <Animated.View pointerEvents="none" style={[styles.tinte, { backgroundColor: colors.tinteFavorito, opacity: selloFavorito }]} />
       )}
 
       {selloPasar && (

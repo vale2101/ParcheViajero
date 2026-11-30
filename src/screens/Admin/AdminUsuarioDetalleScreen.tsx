@@ -20,7 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useEliminacionConfirmada } from '../../hooks/useEliminacionConfirmada';
 import { ETIQUETA_TIPO, formatearFecha, iniciales } from '../../utils/adminFormat';
 import { logError, mensajeErrorUsuario } from '../../utils/errorApp';
-import { colors } from '../../styles/theme';
+import { colors, fontSizes } from '../../styles/theme';
 import FondoEscena from '../../components/FondoEscena';
 import Foto from '../../components/Foto';
 import { styles } from '../../styles/Admin.styles';
@@ -98,7 +98,7 @@ export default function AdminUsuarioDetalleScreen() {
                 {usuario.foto_perfil ? (
                   <Foto uri={usuario.foto_perfil} recyclingKey={usuario._id} style={{ width: 72, height: 72 }} />
                 ) : (
-                  <Text style={[styles.avatarText, { fontSize: 28 }]}>{iniciales(usuario.nombre)}</Text>
+                  <Text style={[styles.avatarText, { fontSize: fontSizes.destacado }]}>{iniciales(usuario.nombre)}</Text>
                 )}
               </View>
               <Text style={styles.bigName}>{usuario.nombre}</Text>

@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import type { Control } from 'react-hook-form';
 import { Switch, Text, View, type LayoutChangeEvent } from 'react-native';
 import Field from '../components/Field';
@@ -48,8 +49,8 @@ export default function StepContacto({ control, gratuito, onGratuito, ancla }: P
           <Switch
             value={gratuito}
             onValueChange={onGratuito}
-            trackColor={{ false: '#E8D9B8', true: '#0147B9' }}
-            thumbColor="#FDFBF6"
+            trackColor={{ false: colors.bordeCalido, true: colors.azulMarca }}
+            thumbColor={colors.cremaPapel}
             accessibilityLabel="Gratuito o el precio no aplica"
           />
         </View>

@@ -1,13 +1,13 @@
 import { StyleSheet } from 'react-native';
-import { colors as c } from './theme';
+import { borderWidths, colors as c, fontSizes, fontWeights, radius, spacing } from './theme';
 
 export const styles = StyleSheet.create({
-  contenedor: { marginBottom: 4 },
+  contenedor: { marginBottom: spacing.xs },
   anillo: {
     width: 124,
     height: 124,
     borderRadius: 62,
-    borderWidth: 3,
+    borderWidth: borderWidths.heavy,
     borderColor: c.dorado,
     padding: 5,
     backgroundColor: c.crema,
@@ -24,18 +24,18 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   imagen: { width: '100%', height: '100%' },
-  inicial: { fontSize: 44, fontWeight: '800', color: c.dorado },
+  inicial: { fontSize: fontSizes.avatar, fontWeight: fontWeights.extrabold, color: c.dorado },
   camara: {
     position: 'absolute',
     bottom: 4,
     right: 4,
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: c.azulOscuro,
-    borderWidth: 2,
+    borderWidth: borderWidths.thick,
     borderColor: c.crema,
   },
 });

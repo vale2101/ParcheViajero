@@ -1,34 +1,36 @@
+
+import { borderWidths, colors, fontSizes, fontWeights, radius, spacing } from './theme';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
   container: {
-    gap: 6,
+    gap: spacing.tight,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#0147B9', 
+    fontSize: fontSizes.base,
+    fontWeight: fontWeights.semibold,
+    color: colors.azulMarca,
   },
   input: {
-    borderRadius: 12,
-    borderWidth: 2,
-    backgroundColor: '#FAF4E4', 
-    padding: 14,
-    fontSize: 16,
-    color: '#171717',
+    borderRadius: radius.md,
+    borderWidth: borderWidths.thick,
+    backgroundColor: colors.superficieCalida,
+    padding: spacing.inset,
+    fontSize: fontSizes.xl,
+    color: colors.textoNeutral,
   },
   inputIdle: {
-    borderColor: '#E8D9B8',
+    borderColor: colors.bordeCalido,
   },
   inputFocused: {
-    borderColor: '#FEBA03', 
+    borderColor: colors.oro,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: colors.rojoBorde,
   },
   errorText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#dc2626',
+    fontSize: fontSizes.sm,
+    fontWeight: fontWeights.medium,
+    color: colors.corazon,
   },
 });

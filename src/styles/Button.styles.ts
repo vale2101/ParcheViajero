@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, sombra, spacing } from './theme';
+import { borderWidths, colors, fontSizes, fontWeights, opacity, radius, sombra, spacing } from './theme';
 
 export const styles = StyleSheet.create({
   base: {
@@ -13,23 +13,23 @@ export const styles = StyleSheet.create({
   },
   secondary: {
     backgroundColor: colors.superficie,
-    borderWidth: 2,
+    borderWidth: borderWidths.thick,
     borderColor: colors.dorado,
   },
   outline: {
-    backgroundColor: 'transparent',
-    borderWidth: 1.5,
+    backgroundColor: colors.transparente,
+    borderWidth: borderWidths.medium,
     borderColor: colors.azul,
   },
   disabled: {
-    opacity: 0.5,
+    opacity: opacity.media,
   },
   pressed: {
-    opacity: 0.85,
+    opacity: opacity.intensa,
   },
   text: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.semibold,
   },
   textPrimary: {
     color: colors.dorado,

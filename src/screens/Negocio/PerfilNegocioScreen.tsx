@@ -1,3 +1,4 @@
+import { colors } from '../../styles/theme';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -141,7 +142,7 @@ export default function PerfilNegocioScreen() {
 
         {!!aviso && (
           <View style={styles.aviso} accessibilityLiveRegion="polite">
-            <Ionicons name="checkmark-circle" size={20} color="#059669" />
+            <Ionicons name="checkmark-circle" size={20} color={colors.verdeBorde} />
             <Text style={styles.avisoText}>{aviso}</Text>
           </View>
         )}
@@ -151,7 +152,7 @@ export default function PerfilNegocioScreen() {
             style={[botones.base, botones.primary, styles.profileBtn]}
             onPress={() => setEditandoPerfil(true)}
             accessibilityRole="button">
-            <Ionicons name="pencil" size={18} color="#FEBA03" />
+            <Ionicons name="pencil" size={18} color={colors.oro} />
             <Text style={styles.profileBtnText}>Editar perfil</Text>
           </Pressable>
         </View>
@@ -163,7 +164,7 @@ export default function PerfilNegocioScreen() {
 
         {!!error && (
           <View style={styles.errorCard}>
-            <Ionicons name="cloud-offline-outline" size={22} color="#dc2626" />
+            <Ionicons name="cloud-offline-outline" size={22} color={colors.corazon} />
             <Text style={styles.errorText}>
               {sesionExpirada
                 ? 'Tu sesión expiró. Cierra sesión e inicia de nuevo para ver tus servicios.'
@@ -175,7 +176,7 @@ export default function PerfilNegocioScreen() {
 
         {cargado && !error && servicios.length === 0 && (
           <View style={styles.emptyBox}>
-            <Ionicons name="storefront-outline" size={36} color="#0147B9" />
+            <Ionicons name="storefront-outline" size={36} color={colors.azulMarca} />
             <Text style={styles.emptyText}>No tienes servicios registrados</Text>
             <Button
               text="＋ Publicar mi primer servicio"

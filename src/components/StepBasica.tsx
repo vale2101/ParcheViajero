@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import type { Control } from 'react-hook-form';
 import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -94,7 +95,7 @@ export default function StepBasica({
                     <Ionicons
                       name="checkmark-circle"
                       size={20}
-                      color="#0147B9"
+                      color={colors.azulMarca}
                       style={styles.categoryCheck}
                     />
                   )}

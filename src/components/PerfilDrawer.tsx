@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, Text, View } from 'react-native';
@@ -93,21 +94,21 @@ export default function PerfilDrawer({
           <View style={styles.header}>
             <Text style={styles.title}>Menú</Text>
             <Pressable onPress={onClose} hitSlop={8}>
-              <Ionicons name="close" size={22} color="#a3a3a3" />
+              <Ionicons name="close" size={22} color={colors.placeholderGris} />
             </Pressable>
           </View>
 
           <View style={styles.options}>
             {opciones.map((op) => (
               <Pressable key={op.texto} style={styles.item} onPress={() => elegir(op.accion)}>
-                <Ionicons name={op.icono} size={22} color="#0147B9" />
+                <Ionicons name={op.icono} size={22} color={colors.azulMarca} />
                 <Text style={styles.itemText}>{op.texto}</Text>
               </Pressable>
             ))}
           </View>
 
           <Pressable style={styles.footer} onPress={() => elegir(onCerrarSesion)}>
-            <Ionicons name="log-out-outline" size={22} color="#dc2626" />
+            <Ionicons name="log-out-outline" size={22} color={colors.corazon} />
             <Text style={styles.logoutText}>Cerrar sesión</Text>
           </Pressable>
         </Animated.View>

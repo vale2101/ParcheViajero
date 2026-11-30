@@ -16,7 +16,7 @@ import { useMisServicios } from '../../hooks/useMisServicios';
 import type { Servicio } from '../../api/servicio';
 import { servicioDelAviso } from '../../notificaciones/destinoAviso';
 import { getEstadoVisual } from '../../utils/estadoServicio';
-import { colors } from '../../styles/theme';
+import { colors, rotations, spacing } from '../../styles/theme';
 import { styles } from '../../styles/NegocioServicios.styles';
 
 const FOTO = { ancho: 74, alto: 74 };
@@ -76,7 +76,7 @@ export default function ServiciosScreen() {
         accessibilityRole="button"
         accessibilityLabel={`Ver detalles de ${item.nombre}`}>
         <View style={styles.polaroidWrap}>
-          <MarcoPolaroid ancho={FOTO.ancho} alto={FOTO.alto} rotacion="-4deg">
+          <MarcoPolaroid ancho={FOTO.ancho} alto={FOTO.alto} rotacion={rotations.servicio}>
             {foto ? (
               <Foto
                 uri={foto}
@@ -110,7 +110,7 @@ export default function ServiciosScreen() {
 
         {item.estado_aprobacion === 'rechazado' && !!item.observacion_revision && (
           <View style={styles.rejectBox}>
-            <Ionicons name="alert-circle-outline" size={18} color="#B91C1C" />
+            <Ionicons name="alert-circle-outline" size={18} color={colors.rojo} />
             <View style={{ flex: 1 }}>
               <Text style={styles.rejectTitle}>Observación del administrador</Text>
               <Text style={styles.rejectText}>{item.observacion_revision}</Text>
@@ -149,7 +149,7 @@ export default function ServiciosScreen() {
 
             {!!error && (
               <View style={styles.errorCard}>
-                <Ionicons name="cloud-offline-outline" size={22} color="#dc2626" />
+                <Ionicons name="cloud-offline-outline" size={22} color={colors.corazon} />
                 <Text style={styles.errorText}>{error}</Text>
                 <Button text="Volver a intentar" onPress={recargar} secondary />
               </View>
@@ -158,7 +158,7 @@ export default function ServiciosScreen() {
         }
         ListEmptyComponent={
           cargando && !cargado ? (
-            <View style={{ gap: 12, paddingVertical: 8 }}>
+            <View style={{ gap: spacing.md, paddingVertical: spacing.sm }}>
               <SkeletonListItem />
               <SkeletonListItem />
               <SkeletonListItem />

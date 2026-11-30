@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import type { ReactNode } from 'react';
 import {
   Keyboard,
@@ -27,7 +28,7 @@ export default function KeyboardAwareScreen({
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={keyboardVerticalOffset}>
       <ScrollView
-        style={{ flex: 1, backgroundColor: 'transparent' }}
+        style={{ flex: 1, backgroundColor: colors.transparente }}
         contentContainerStyle={contentContainerStyle}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"

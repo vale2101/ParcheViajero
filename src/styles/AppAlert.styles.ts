@@ -1,20 +1,21 @@
+import { borderWidths, colors, fontSizes, fontWeights, radius, spacing } from './theme';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: colors.velo,
     justifyContent: 'center',
-    padding: 24,
+    padding: spacing.xl,
   },
   card: {
-    backgroundColor: '#FDFBF6',
-    borderRadius: 24,
-    borderWidth: 2,
-    borderColor: '#E8D9B8',
-    padding: 24,
+    backgroundColor: colors.cremaPapel,
+    borderRadius: radius.xl,
+    borderWidth: borderWidths.thick,
+    borderColor: colors.bordeCalido,
+    padding: spacing.xl,
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
   },
   iconWrap: {
     width: 64,
@@ -22,25 +23,25 @@ export const styles = StyleSheet.create({
     borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 4,
+    marginBottom: spacing.xs,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1E3A8A',
+    fontSize: fontSizes.xxl,
+    fontWeight: fontWeights.bold,
+    color: colors.azulTitulo,
     textAlign: 'center',
   },
   text: {
-    fontSize: 14,
-    color: '#171717',
+    fontSize: fontSizes.base,
+    color: colors.textoNeutral,
     lineHeight: 21,
     textAlign: 'center',
   },
   actions: {
     flexDirection: 'row',
-    gap: 10,
+    gap: spacing.base,
     width: '100%',
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
   actionBtn: {
     flex: 1,
@@ -49,19 +50,19 @@ export const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
     minHeight: 52,
   },
   confirmPeligro: {
-    backgroundColor: '#dc2626',
+    backgroundColor: colors.corazon,
   },
   confirmExito: {
-    backgroundColor: '#047857',
+    backgroundColor: colors.verde,
   },
   confirmText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#fff',
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.semibold,
+    color: colors.blanco,
   },
 });

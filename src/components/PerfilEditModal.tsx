@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -119,7 +120,7 @@ export default function PerfilEditModal({ visible, onClose, onSaved }: Props) {
                 onPress={cerrar}
                 accessibilityRole="button"
                 accessibilityLabel="Cerrar">
-                <Ionicons name="close" size={24} color="#6b6b6b" />
+                <Ionicons name="close" size={24} color={colors.textoMuted} />
               </Pressable>
             </View>
 

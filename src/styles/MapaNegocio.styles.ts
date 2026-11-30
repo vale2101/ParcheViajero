@@ -1,10 +1,10 @@
 import { StyleSheet } from 'react-native';
-import { colors as c, sombra } from './theme';
+import { borderWidths, colors as c, fontSizes, fontWeights, radius, sombra, spacing } from './theme';
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: c.transparente,
   },
 
   mapWrapper: {
@@ -19,8 +19,8 @@ const styles = StyleSheet.create({
   },
 
   loadingText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: fontSizes.md,
+    fontWeight: fontWeights.semibold,
     color: c.azul,
   },
 
@@ -32,24 +32,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: spacing.md,
     backgroundColor: c.superficie,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: c.rojoBorde,
-    borderRadius: 16,
-    padding: 12,
+    borderRadius: radius.lg,
+    padding: spacing.md,
     ...sombra,
   },
 
   errorText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: fontSizes.md,
     color: c.rojo,
   },
 
   retryText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: fontSizes.md,
+    fontWeight: fontWeights.bold,
     color: c.azul,
   },
 
@@ -59,15 +59,15 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     backgroundColor: c.doradoSuave,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: c.dorado,
-    borderRadius: 16,
-    padding: 10,
+    borderRadius: radius.lg,
+    padding: spacing.base,
     ...sombra,
   },
 
   warningText: {
-    fontSize: 12,
+    fontSize: fontSizes.sm,
     color: c.texto,
     textAlign: 'center',
   },
@@ -77,24 +77,24 @@ const styles = StyleSheet.create({
     left: 24,
     right: 24,
     top: '30%',
-    gap: 12,
+    gap: spacing.md,
     backgroundColor: c.superficie,
-    borderRadius: 20,
-    borderWidth: 1,
+    borderRadius: radius.pill,
+    borderWidth: borderWidths.thin,
     borderColor: c.borde,
-    padding: 24,
+    padding: spacing.xl,
     ...sombra,
   },
 
   emptyTitle: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.extrabold,
     color: c.azulOscuro,
     textAlign: 'center',
   },
 
   emptyText: {
-    fontSize: 14,
+    fontSize: fontSizes.base,
     color: c.textoSec,
     textAlign: 'center',
   },
@@ -104,23 +104,23 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     bottom: 24,
-    gap: 4,
+    gap: spacing.xs,
     backgroundColor: c.superficie,
-    borderRadius: 18,
-    borderWidth: 1,
+    borderRadius: radius.card,
+    borderWidth: borderWidths.thin,
     borderColor: c.borde,
-    padding: 16,
+    padding: spacing.lg,
     ...sombra,
   },
 
   infoTitle: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.extrabold,
     color: c.azulOscuro,
   },
 
   infoText: {
-    fontSize: 13,
+    fontSize: fontSizes.md,
     color: c.textoSec,
   },
 });

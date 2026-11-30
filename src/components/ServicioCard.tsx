@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { Servicio } from '../api/servicio';
 import CategoriaSticker from './CategoriaSticker';
 import { formatearPrecioCOP } from '../utils/formatoServicio';
-import { colors } from '../styles/theme';
+import { colors, rotations } from '../styles/theme';
 import { styles } from '../styles/ServicioCard.styles';
 import FotoPlaceholder from './FotoPlaceholder';
 import MarcoPolaroid from './MarcoPolaroid';
@@ -58,7 +58,7 @@ export default function ServicioCard({
     <View style={styles.card}>
       <View style={styles.top}>
         <View style={styles.polaroidWrap}>
-          <MarcoPolaroid ancho={FOTO.ancho} alto={FOTO.alto} rotacion="-4deg">
+          <MarcoPolaroid ancho={FOTO.ancho} alto={FOTO.alto} rotacion={rotations.servicio}>
             {foto ? (
               <Foto
                 uri={foto}
@@ -93,7 +93,7 @@ export default function ServicioCard({
       )}
       <Fila
         icono="cash-outline"
-        color="#B45309"
+        color={colors.ambar}
         estilo={styles.priceText}
         texto={
           servicio.precio !== undefined ? formatearPrecioCOP(servicio.precio) : 'Consultar precio'

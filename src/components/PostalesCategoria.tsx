@@ -1,3 +1,4 @@
+import { rotations } from '../styles/theme';
 import { Pressable, Text, View } from 'react-native';
 import type { Categoria } from '../api/categoria';
 import type { Servicio } from '../api/servicio';
@@ -25,13 +26,13 @@ export default function PostalesCategoria({ bloques, onElegir }: Props) {
         const portada = b.lista[0]?.imagenes?.[0]?.url_imagen;
         const n = b.lista.length;
 
-        const giro = i % 2 === 0 ? '-3deg' : '2.5deg';
+        const giro = i % 2 === 0 ? rotations.leve : rotations.postalAlterna;
 
         return (
           <View
             key={b.categoria._id}
             style={[styles.postalWrap, { transform: [{ rotate: giro }] }]}>
-            <CintaAdhesiva ancho={42} alto={14} rotacion={i % 2 === 0 ? '-8deg' : '7deg'} />
+            <CintaAdhesiva ancho={42} alto={14} rotacion={i % 2 === 0 ? rotations.cinta : rotations.cintaAlterna} />
             <Pressable
               onPress={() => onElegir(b.categoria._id)}
               style={styles.postal}

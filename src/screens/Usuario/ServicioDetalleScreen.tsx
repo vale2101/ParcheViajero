@@ -25,7 +25,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useFavoritos } from '../../context/FavoritosContext';
 import { styles as admin } from '../../styles/Admin.styles';
 import { styles } from '../../styles/ServicioViajeroDetalle.styles';
-import { colors } from '../../styles/theme';
+import { colors, spacing } from '../../styles/theme';
 import { logError, mensajeErrorUsuario } from '../../utils/errorApp';
 import { coordenadasValidas, formatearPrecioCOP } from '../../utils/formatoServicio';
 import { nombreAutorResena } from '../../utils/resenaAutor';
@@ -251,7 +251,7 @@ export default function ServicioDetalleScreen() {
                   <Text style={admin.bigName}>{servicio.nombre}</Text>
                   <CategoriaSticker nombre={categoriaNombre} />
                 </View>
-                <View style={{ alignItems: 'flex-end', gap: 8 }}>
+                <View style={{ alignItems: 'flex-end', gap: spacing.sm }}>
                   {puedeResenar && (
                     <Pressable
                       style={styles.corazon}
@@ -307,13 +307,13 @@ export default function ServicioDetalleScreen() {
                 )}
               </View>
 
-              <View style={{ gap: 6 }}>
+              <View style={{ gap: spacing.tight }}>
                 <Text style={admin.sectionTitle}>Descripción</Text>
                 <Text style={admin.bodyText}>{servicio.descripcion?.trim() || 'No especificado'}</Text>
               </View>
 
               {(servicio.imagenes?.length ?? 0) > 1 && (
-                <View style={{ gap: 10 }}>
+                <View style={{ gap: spacing.base }}>
                   <Text style={admin.sectionTitle}>Imágenes</Text>
                   <TiraImagenes imagenes={servicio.imagenes ?? []} indice={indiceFoto} onSelect={setIndiceFoto} />
                 </View>
@@ -387,7 +387,7 @@ export default function ServicioDetalleScreen() {
                 <Pressable
                   onPress={() => setResenando(true)}
                   style={({ pressed }) => [styles.botonToque, pressed && styles.presionado]}
-                  android_ripple={{ color: '#0A2F5C' }}
+                  android_ripple={{ color: colors.azulRipple }}
                   accessibilityRole="button"
                   accessibilityLabel="Dejar reseña">
                   <Text style={styles.textoResena}>Dejar reseña</Text>
@@ -401,7 +401,7 @@ export default function ServicioDetalleScreen() {
                 onPress={comoLlegar}
                 disabled={!hayCoordenadas}
                 style={({ pressed }) => [styles.botonToque, pressed && hayCoordenadas && styles.presionado]}
-                android_ripple={hayCoordenadas ? { color: '#E8F0FD' } : undefined}
+                android_ripple={hayCoordenadas ? { color: colors.azulSuave } : undefined}
                 accessibilityRole="button"
                 accessibilityLabel="Cómo llegar"
                 accessibilityState={{ disabled: !hayCoordenadas }}>

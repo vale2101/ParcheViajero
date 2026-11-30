@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { colors } from './theme';
+import { colors, elevation } from './theme';
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: 'transparent' },
+  screen: { flex: 1, backgroundColor: colors.transparente },
   mapWrapper: { flex: 1, position: 'relative' },
   header: {
     position: 'absolute',
@@ -10,6 +10,6 @@ export const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 10,
-    elevation: 10,
+    elevation: elevation.modal,
   },
 });

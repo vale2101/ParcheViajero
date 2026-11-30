@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors } from './theme';
+import { colors, fontSizes, fontWeights, radius } from './theme';
 
 export const styles = StyleSheet.create({
   boton: {
@@ -14,15 +14,15 @@ export const styles = StyleSheet.create({
     right: 0,
     minWidth: 16,
     height: 16,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     paddingHorizontal: 3,
     backgroundColor: colors.dorado,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeTexto: {
-    fontSize: 9,
-    fontWeight: '800',
+    fontSize: fontSizes.badge,
+    fontWeight: fontWeights.extrabold,
     color: colors.texto,
   },
 });

@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { ResenaAdmin } from '../api/admin';
@@ -20,14 +21,14 @@ export default function ResenaAdminCard({ resena: r, ocupado, onEliminar }: Prop
       </View>
 
       <View style={styles.lineRow}>
-        <Ionicons name="storefront-outline" size={14} color="#6b6b6b" />
+        <Ionicons name="storefront-outline" size={14} color={colors.textoMuted} />
         <Text style={styles.cardName} numberOfLines={1}>
           {r.servicio_nombre ?? 'Servicio eliminado'}
         </Text>
       </View>
 
       <View style={styles.lineRow}>
-        <Ionicons name="person-outline" size={14} color="#6b6b6b" />
+        <Ionicons name="person-outline" size={14} color={colors.textoMuted} />
         <Text style={styles.lineText} numberOfLines={1}>
           {r.autor_nombre ?? 'Usuario eliminado'}
           {r.autor_email ? ` · ${r.autor_email}` : ''}
@@ -46,7 +47,7 @@ export default function ResenaAdminCard({ resena: r, ocupado, onEliminar }: Prop
         disabled={ocupado}
         accessibilityRole="button"
         accessibilityLabel="Eliminar reseña">
-        <Ionicons name="trash-outline" size={18} color="#B91C1C" />
+        <Ionicons name="trash-outline" size={18} color={colors.rojo} />
         <Text style={styles.btnDeleteSmallText}>Eliminar</Text>
       </Pressable>
     </View>

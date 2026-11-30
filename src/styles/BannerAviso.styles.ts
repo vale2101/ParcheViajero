@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, sombra } from './theme';
+import { borderWidths, colors, fontSizes, fontWeights, radius, shadows, spacing } from './theme';
 
 export const styles = StyleSheet.create({
   capa: {
@@ -11,35 +11,33 @@ export const styles = StyleSheet.create({
   tarjeta: {
     backgroundColor: colors.crema,
     borderRadius: radius.lg,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.borde,
     borderLeftWidth: 4,
     borderLeftColor: colors.dorado,
-    paddingHorizontal: 14,
-    paddingTop: 12,
-    paddingBottom: 14,
-    ...sombra,
-    shadowOpacity: 0.16,
-    elevation: 6,
+    paddingHorizontal: spacing.inset,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.inset,
+    ...shadows.aviso
   },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingRight: 28,
+    gap: spacing.base,
+    paddingRight: spacing.wide,
   },
   marca: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: radius.banner,
     backgroundColor: colors.azul,
     alignItems: 'center',
     justifyContent: 'center',
   },
   nombre: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: fontSizes.lg,
+    fontWeight: fontWeights.extrabold,
     color: colors.azulOscuro,
   },
   cerrar: {
@@ -52,21 +50,21 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   titulo: {
-    marginTop: 10,
-    fontSize: 16,
-    fontWeight: '800',
+    marginTop: spacing.base,
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.extrabold,
     color: colors.texto,
   },
   mensaje: {
-    marginTop: 4,
-    fontSize: 14,
+    marginTop: spacing.xs,
+    fontSize: fontSizes.base,
     lineHeight: 20,
     color: colors.textoSec,
   },
   accion: {
-    marginTop: 8,
-    fontSize: 14,
-    fontWeight: '700',
+    marginTop: spacing.sm,
+    fontSize: fontSizes.base,
+    fontWeight: fontWeights.bold,
     color: colors.azul,
   },
 });

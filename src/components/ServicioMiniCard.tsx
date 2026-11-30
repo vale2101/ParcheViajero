@@ -4,7 +4,7 @@ import Foto from './Foto';
 import type { Servicio } from '../api/servicio';
 import { formatearPrecioCOP } from '../utils/formatoServicio';
 import { formatearDistanciaKm } from '../utils/municipioCoords';
-import { colors, radius, sombra, spacing, typography } from '../styles/theme';
+import { borderWidths, colors, fontSizes, radius, sombra, spacing, typography } from '../styles/theme';
 import FotoPlaceholder from './FotoPlaceholder';
 import StarRating from './StarRating';
 
@@ -34,7 +34,7 @@ export default function ServicioMiniCard({
         width: 168,
         backgroundColor: colors.superficie,
         borderRadius: radius.lg,
-        borderWidth: 1,
+        borderWidth: borderWidths.thin,
         borderColor: colors.borde,
         overflow: 'hidden',
         ...sombra,
@@ -45,7 +45,7 @@ export default function ServicioMiniCard({
         <FotoPlaceholder plano categoria={categoria} style={{ width: 168, height: 110 }} />
       )}
       <View style={{ padding: spacing.md, gap: spacing.xs }}>
-        <Text style={[typography.subtitulo, { fontSize: 14 }]} numberOfLines={1}>
+        <Text style={[typography.subtitulo, { fontSize: fontSizes.base }]} numberOfLines={1}>
           {servicio.nombre}
         </Text>
         {!!categoria && (
@@ -56,7 +56,7 @@ export default function ServicioMiniCard({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' }}>
           {promedio !== undefined && <StarRating value={Math.round(promedio)} readonly size={12} />}
           {distanciaKm !== undefined && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xxs }}>
               <Ionicons name="navigate-outline" size={12} color={colors.azul} />
               <Text style={[typography.caption, { color: colors.azul }]}>
                 {formatearDistanciaKm(distanciaKm)}

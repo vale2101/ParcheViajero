@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, sombra, spacing } from './theme';
+import { borderWidths, colors, fontSizes, fontWeights, radius, rotations, sombra, spacing } from './theme';
 
 export const styles = StyleSheet.create({
   bloque: {
@@ -18,7 +18,7 @@ export const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: 'hidden',
     backgroundColor: colors.beige,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.borde,
     ...sombra,
   },
@@ -33,7 +33,7 @@ export const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: '26%',
-    backgroundColor: 'rgba(6, 75, 194, 0.16)',
+    backgroundColor: colors.azulWash,
   },
   velo2: {
     position: 'absolute',
@@ -41,7 +41,7 @@ export const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: '16%',
-    backgroundColor: 'rgba(18, 59, 121, 0.22)',
+    backgroundColor: colors.azulVelo,
   },
   velo3: {
     position: 'absolute',
@@ -49,7 +49,7 @@ export const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: '10%',
-    backgroundColor: 'rgba(18, 59, 121, 0.28)',
+    backgroundColor: colors.azulVeloFuerte,
   },
   tinte: {
     ...StyleSheet.absoluteFill,
@@ -57,25 +57,25 @@ export const styles = StyleSheet.create({
   sello: {
     position: 'absolute',
     top: 28,
-    paddingHorizontal: 10,
+    paddingHorizontal: spacing.base,
     paddingVertical: 3,
-    borderRadius: 8,
-    borderWidth: 2,
-    backgroundColor: 'rgba(255,251,241,0.9)',
+    borderRadius: radius.sm,
+    borderWidth: borderWidths.thick,
+    backgroundColor: colors.cristalSello,
   },
   selloPasar: {
     left: 18,
     borderColor: colors.azulOscuro,
-    transform: [{ rotate: '-18deg' }],
+    transform: [{ rotate: rotations.selloPasar }],
   },
   selloFavorito: {
     right: 18,
     borderColor: colors.dorado,
-    transform: [{ rotate: '18deg' }],
+    transform: [{ rotate: rotations.selloFavorito }],
   },
   selloTexto: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.extrabold,
     letterSpacing: 1,
   },
   info: {
@@ -83,17 +83,17 @@ export const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    gap: 6,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.lg,
+    gap: spacing.tight,
   },
   nombreCaja: {
     position: 'relative',
   },
   nombre: {
     color: colors.crema,
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: fontSizes.display,
+    fontWeight: fontWeights.extrabold,
     lineHeight: 26,
   },
   nombreBorde: {
@@ -101,38 +101,38 @@ export const styles = StyleSheet.create({
     left: 0,
     right: 0,
     color: colors.azulOscuro,
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: fontSizes.display,
+    fontWeight: fontWeights.extrabold,
     lineHeight: 26,
   },
   lugar: {
     color: colors.doradoSuave,
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: fontSizes.base,
+    fontWeight: fontWeights.semibold,
   },
   meta: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.sm,
   },
   badge: {
     backgroundColor: colors.doradoSuave,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.dorado,
     borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: spacing.base,
+    paddingVertical: spacing.xs,
   },
   badgeTexto: {
     color: colors.doradoTexto,
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: fontSizes.sm,
+    fontWeight: fontWeights.extrabold,
   },
   precio: {
     color: colors.dorado,
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.extrabold,
   },
   acciones: {
     position: 'absolute',
@@ -143,13 +143,13 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'flex-end',
-    gap: 22,
+    gap: spacing.panel,
   },
   boton: {
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.superficie,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     overflow: 'hidden',
     ...sombra,
   },
@@ -162,9 +162,9 @@ export const styles = StyleSheet.create({
   botonInfo: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: radius.pill,
     borderColor: colors.borde,
-    marginBottom: 4,
+    marginBottom: spacing.xs,
   },
   botonHeart: {
     width: 58,

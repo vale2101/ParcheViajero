@@ -15,7 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useAdminUsuarios } from '../../hooks/useAdminUsuarios';
 import { useEliminacionConfirmada } from '../../hooks/useEliminacionConfirmada';
 import { ETIQUETA_TIPO } from '../../utils/adminFormat';
-import { colors } from '../../styles/theme';
+import { colors, spacing } from '../../styles/theme';
 import FondoEscena from '../../components/FondoEscena';
 import { styles } from '../../styles/Admin.styles';
 
@@ -126,7 +126,7 @@ export default function AdminUsuariosScreen() {
         refreshing={cargando && cargado}
         onRefresh={recargar}
         ListHeaderComponent={
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: spacing.md }}>
             {!!aviso && (
               <View style={styles.okBox} accessibilityLiveRegion="polite">
                 <Ionicons name="checkmark-circle" size={20} color={colors.verde} />

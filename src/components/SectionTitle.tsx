@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, typography } from '../styles/theme';
+import { borderWidths, colors, fontSizes, fontWeights, radius, spacing, typography } from '../styles/theme';
 
 interface Props {
   titulo: string;
@@ -25,9 +25,9 @@ export default function SectionTitle({ titulo, icono, verTodo = 'Ver todo', onVe
             style={{
               width: 28,
               height: 28,
-              borderRadius: 8,
+              borderRadius: radius.sm,
               backgroundColor: colors.doradoSuave,
-              borderWidth: 1,
+              borderWidth: borderWidths.thin,
               borderColor: colors.dorado,
               alignItems: 'center',
               justifyContent: 'center',
@@ -39,7 +39,7 @@ export default function SectionTitle({ titulo, icono, verTodo = 'Ver todo', onVe
       </View>
       {!!onVerTodo && (
         <Pressable onPress={onVerTodo} hitSlop={8} accessibilityRole="button">
-          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.azul }}>{verTodo}</Text>
+          <Text style={{ fontSize: fontSizes.md, fontWeight: fontWeights.bold, color: colors.azul }}>{verTodo}</Text>
         </Pressable>
       )}
     </View>

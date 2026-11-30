@@ -16,7 +16,7 @@ import FiltrosPanel from './FiltrosPanel';
 import Segmented from './Segmented';
 import SearchBar from './SearchBar';
 import ServicioAdminCard from './ServicioAdminCard';
-import { colors } from '../styles/theme';
+import { colors, spacing } from '../styles/theme';
 import { styles } from '../styles/Admin.styles';
 
 interface Props {
@@ -126,7 +126,7 @@ export default function ServiciosAdminLista({ titulo, subtitulo, tabs, vacios }:
         refreshing={cargando && cargado}
         onRefresh={recargar}
         ListHeaderComponent={
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: spacing.md }}>
             {!!aviso && (
               <View style={styles.okBox} accessibilityLiveRegion="polite">
                 <Ionicons name="checkmark-circle" size={20} color={colors.verde} />

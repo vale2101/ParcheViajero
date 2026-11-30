@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors as c, sombra } from './theme';
+import { borderWidths, colors as c, fontSizes, fontWeights, radius, sombra, spacing } from './theme';
 
 export const styles = StyleSheet.create({
   bloque: { alignItems: 'center', alignSelf: 'flex-end', width: 112 },
@@ -12,17 +12,17 @@ export const styles = StyleSheet.create({
   cadena: {
     width: 2,
     height: 12,
-    borderRadius: 1,
+    borderRadius: radius.hair,
     backgroundColor: c.textoSec,
   },
   placa: {
     minWidth: 96,
     maxWidth: 112,
-    borderRadius: 6,
-    borderWidth: 2,
+    borderRadius: radius.letrero,
+    borderWidth: borderWidths.thick,
     backgroundColor: c.superficie,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
     ...sombra,
@@ -31,13 +31,13 @@ export const styles = StyleSheet.create({
   cerrado: { borderColor: c.rojo },
   desconocido: { borderColor: c.textoSec },
   texto: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.extrabold,
     letterSpacing: 0.6,
     textAlign: 'center',
   },
-  textoEstado: { fontSize: 16 },
-  textoLargo: { fontSize: 11, letterSpacing: 0, lineHeight: 14, fontWeight: '700' },
+  textoEstado: { fontSize: fontSizes.xl },
+  textoLargo: { fontSize: fontSizes.caption, letterSpacing: 0, lineHeight: 14, fontWeight: fontWeights.bold },
   textoAbierto: { color: c.verde },
   textoCerrado: { color: c.rojo },
   textoDesconocido: { color: c.textoSec },

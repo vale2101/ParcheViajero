@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import type { Categoria } from '../api/categoria';
@@ -33,7 +34,7 @@ export default function MapFilters({ value, onChange, categorias, municipios }: 
           value={value.query}
           onChangeText={(query) => onChange({ ...value, query })}
           placeholder="Busca un lugar por nombre"
-          placeholderTextColor="#a3a3a3"
+          placeholderTextColor={colors.placeholderGris}
         />
       </View>
 

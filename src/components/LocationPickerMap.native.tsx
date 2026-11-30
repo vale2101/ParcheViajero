@@ -1,3 +1,4 @@
+import { borderWidths, colors, radius } from '../styles/theme';
 import { useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 import WebViewImpl, { type WebViewProps } from 'react-native-webview';
@@ -26,7 +27,7 @@ function buildHtml(lat: number, lng: number, zoom: number, interactivo: boolean)
     <script>
       var map, marker;
       var pending = { view: null, marker: undefined };
-      var PIN = ${JSON.stringify(buildPinIcon('📍', '#0147B9'))};
+      var PIN = ${JSON.stringify(buildPinIcon('📍', colors.azulMarca))};
       var INTERACTIVE = ${interactivo};
 
       function post(lat, lng) {
@@ -152,9 +153,9 @@ export default function LocationPickerMap({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#E8D9B8',
+    borderRadius: radius.lg,
+    borderWidth: borderWidths.thick,
+    borderColor: colors.bordeCalido,
     overflow: 'hidden',
   },
   map: { flex: 1 },

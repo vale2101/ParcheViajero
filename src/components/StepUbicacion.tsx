@@ -1,3 +1,4 @@
+import { colors, fontWeights } from '../styles/theme';
 import { Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Button from '../components/Button';
@@ -25,9 +26,9 @@ interface Props {
 }
 
 const ICONO_VERIFICACION = {
-  dentro: { name: 'checkmark-circle', color: '#059669' },
-  aproximada: { name: 'help-circle', color: '#B45309' },
-  fuera: { name: 'warning', color: '#dc2626' },
+  dentro: { name: 'checkmark-circle', color: colors.verdeBorde },
+  aproximada: { name: 'help-circle', color: colors.ambar },
+  fuera: { name: 'warning', color: colors.corazon },
 } as const;
 
 export default function StepUbicacion({
@@ -74,9 +75,9 @@ export default function StepUbicacion({
 
         {!!municipioNombre && (
           <View style={styles.municipioBadge}>
-            <Ionicons name="business-outline" size={18} color="#0147B9" />
+            <Ionicons name="business-outline" size={18} color={colors.azulMarca} />
             <Text style={styles.municipioBadgeText}>
-              Municipio seleccionado: <Text style={{ fontWeight: '700' }}>{municipioNombre}</Text>
+              Municipio seleccionado: <Text style={{ fontWeight: fontWeights.bold }}>{municipioNombre}</Text>
             </Text>
           </View>
         )}
@@ -92,21 +93,21 @@ export default function StepUbicacion({
               onChangeText={u.editarTexto}
               autoCapitalize="sentences"
               placeholder="Ej. Calle 65 # 23-40"
-              placeholderTextColor="#a3a3a3"
+              placeholderTextColor={colors.placeholderGris}
             />
             <Text style={styles.helpText}>Escríbela como la conocen tus clientes.</Text>
           </View>
 
           {!!u.aviso && (
             <View style={styles.notice}>
-              <Ionicons name="information-circle" size={20} color="#B45309" />
+              <Ionicons name="information-circle" size={20} color={colors.ambar} />
               <Text style={styles.noticeText}>{u.aviso}</Text>
             </View>
           )}
 
           <View style={styles.block}>
             <View style={[styles.mapBadge, !!u.marcador && styles.mapBadgeService]}>
-              <Ionicons name={u.marcador ? 'pin' : 'map-outline'} size={18} color="#0147B9" />
+              <Ionicons name={u.marcador ? 'pin' : 'map-outline'} size={18} color={colors.azulMarca} />
               <Text style={styles.mapBadgeText}>
                 {u.marcador
                   ? 'Ubicación del servicio (arrastra el pin para ajustarla)'
@@ -134,14 +135,14 @@ export default function StepUbicacion({
 
               {u.confirmada ? (
                 <View style={styles.confirmedBox}>
-                  <Ionicons name="checkmark-circle" size={22} color="#059669" />
+                  <Ionicons name="checkmark-circle" size={22} color={colors.verdeBorde} />
                   <Text style={styles.confirmedText}>Ubicación lista</Text>
                 </View>
               ) : (
                 !u.direccionValida && (
                   <View style={styles.locRow}>
-                    <Ionicons name="create-outline" size={20} color="#B45309" />
-                    <Text style={[styles.locText, { color: '#B45309' }]}>
+                    <Ionicons name="create-outline" size={20} color={colors.ambar} />
+                    <Text style={[styles.locText, { color: colors.ambar }]}>
                       Escribe la dirección del servicio para continuar.
                     </Text>
                   </View>

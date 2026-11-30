@@ -1,3 +1,4 @@
+import { borderWidths, colors, fontSizes, radius } from '../styles/theme';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Loader from './Loader';
@@ -8,7 +9,7 @@ import { logError } from '../utils/errorApp';
 
 const DEFAULT_LAT = 5.0703;
 const DEFAULT_LNG = -75.5138;
-const PIN = buildPinIcon('📍', '#0147B9');
+const PIN = buildPinIcon('📍', colors.azulMarca);
 
 export default function LocationPickerMap({
   vista,
@@ -125,13 +126,13 @@ export default function LocationPickerMap({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#E8D9B8',
+    borderRadius: radius.lg,
+    borderWidth: borderWidths.thick,
+    borderColor: colors.bordeCalido,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
   map: { width: '100%', height: '100%' },
-  loading: { position: 'absolute', color: '#6b6b6b', fontSize: 13 },
+  loading: { position: 'absolute', color: colors.textoMuted, fontSize: fontSizes.md },
 });

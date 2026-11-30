@@ -1,24 +1,25 @@
+import { borderWidths, colors, fontSizes, fontWeights, radius, spacing } from './theme';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
   container: {
-    gap: 10,
+    gap: spacing.base,
   },
 
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0147B9',
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.bold,
+    color: colors.azulMarca,
   },
 
   input: {
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#E8D9B8',
-    backgroundColor: '#FAF4E4',
-    padding: 14,
-    fontSize: 15,
-    color: '#171717',
+    borderRadius: radius.md,
+    borderWidth: borderWidths.thick,
+    borderColor: colors.bordeCalido,
+    backgroundColor: colors.superficieCalida,
+    padding: spacing.inset,
+    fontSize: fontSizes.lg,
+    color: colors.textoNeutral,
   },
 
   resultsList: {
@@ -26,30 +27,30 @@ export const styles = StyleSheet.create({
   },
 
   placeholder: {
-    color: '#a3a3a3',
-    fontSize: 13,
+    color: colors.placeholderGris,
+    fontSize: fontSizes.md,
     textAlign: 'center',
-    marginVertical: 12,
+    marginVertical: spacing.md,
   },
 
   resultCard: {
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#E8D9B8',
-    backgroundColor: '#FAF4E4',
-    padding: 12,
-    marginBottom: 8,
+    borderRadius: radius.md,
+    borderWidth: borderWidths.thick,
+    borderColor: colors.bordeCalido,
+    backgroundColor: colors.superficieCalida,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
   },
 
   resultName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#0147B9',
+    fontSize: fontSizes.lg,
+    fontWeight: fontWeights.semibold,
+    color: colors.azulMarca,
   },
 
   resultSubtitle: {
-    fontSize: 12,
-    color: '#a3a3a3',
-    marginTop: 2,
+    fontSize: fontSizes.sm,
+    color: colors.placeholderGris,
+    marginTop: spacing.xxs,
   },
 });

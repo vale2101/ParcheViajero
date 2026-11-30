@@ -1,3 +1,4 @@
+import { colors, rotations } from '../styles/theme';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,8 +29,8 @@ function Anillo({
 }) {
   const giro = useRef(new Animated.Value(0)).current;
   const m = MEDIDAS[tipo];
-  const anilloBase = color ? 'rgba(255,255,255,0.35)' : '#0147B9';
-  const anilloTope = color ?? '#FEBA03';
+  const anilloBase = color ? colors.anillo : colors.azulMarca;
+  const anilloTope = color ?? colors.oro;
 
   useEffect(() => {
     const anim = Animated.loop(
@@ -46,7 +47,7 @@ function Anillo({
 
   const rotate = giro.interpolate({
     inputRange: [0, 1],
-    outputRange: ['0deg', '360deg'],
+    outputRange: [rotations.recto, rotations.vuelta],
   });
 
   return (
@@ -78,7 +79,7 @@ function Anillo({
           {tipo === 'pantalla' || tipo === 'bloque' ? (
             <LogoMarca carga style={styles.logo} />
           ) : (
-            <Ionicons name="compass" size={m.icono} color="#0147B9" />
+            <Ionicons name="compass" size={m.icono} color={colors.azulMarca} />
           )}
         </View>
       )}

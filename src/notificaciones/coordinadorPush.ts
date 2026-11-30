@@ -3,7 +3,7 @@ export interface PuertosPush {
   asegurarCanal: () => Promise<void>;
   leerPermiso: () => Promise<string>;
   pedirPermiso: () => Promise<string>;
-  obtenerExpoPushToken: () => Promise<string>;
+  obtenerExpoPushToken: () => Promise<string | null>;
   guardarToken: (tokenPush: string | null, jwt?: string) => Promise<void>;
   registrarError: (contexto: string, err: unknown) => void;
   diagnosticar?: (paso: string, detalle?: Record<string, string>) => void;
@@ -93,14 +93,19 @@ export function crearCoordinadorPush(puertos: PuertosPush): CoordinadorPush {
           }
         }
 
-        const token = (await puertos.obtenerExpoPushToken()).trim();
+        const obtenido = await puertos.obtenerExpoPushToken();
         if (generacionAlIniciar !== generacion) {
           return;
         }
+        const token = typeof obtenido === 'string' ? obtenido.trim() : '';
         if (!TOKEN_EXPO.test(token)) {
           puertos.registrarError(
             'No se pudo registrar el token push',
-            new Error('El token obtenido no tiene formato de Expo.'),
+            new Error(
+              obtenido == null
+                ? 'No se generó un Expo Push Token.'
+                : 'El token obtenido no tiene formato de Expo.',
+            ),
           );
           return;
         }

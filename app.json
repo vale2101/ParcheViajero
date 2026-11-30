@@ -55,7 +55,8 @@
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.POST_NOTIFICATIONS"
       ],
-      "package": "com.valeh2101steam.parcheviajero"
+      "package": "com.valeh2101steam.parcheviajero",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"

@@ -1,4 +1,9 @@
 import { request } from './client';
+import {
+  confirmaAlmacenamiento,
+  confirmaDesvinculacion,
+  decisionEnvioTokenPush,
+} from './decisionTokenPush';
 
 export type TipoUsuario = 'negocio' | 'registrado' | 'admin';
 
@@ -78,25 +83,56 @@ function describirTokenPush(tokenPush: string | null): string {
 export async function actualizarTokenPush(
   tokenPush: string | null,
   jwt?: string,
+  opciones?: { desvincular?: boolean },
 ): Promise<void> {
+  const decision = decisionEnvioTokenPush(tokenPush, opciones?.desvincular === true);
+  if (decision.accion === 'omitir') {
+    console.log('[token-push] Envío omitido', { motivo: decision.motivo });
+    throw new Error(
+      decision.motivo === 'token-nulo'
+        ? 'No se generó un Expo Push Token.'
+        : 'El token obtenido no tiene formato de Expo.',
+    );
+  }
+
+  const cuerpo = decision.accion === 'desvincular' ? null : decision.token;
   console.log('[token-push] Enviando PUT /auth/token-push', {
-    token: describirTokenPush(tokenPush),
+    token: describirTokenPush(cuerpo),
     conJwtExplicito: Boolean(jwt),
+    operacion: decision.accion,
   });
 
+  let respuesta: unknown;
   try {
-    await request<unknown>('/auth/token-push', { tokenPush }, 'PUT', jwt);
-    console.log('[token-push] Registro completado', {
-      token: describirTokenPush(tokenPush),
-    });
+    respuesta = await request<unknown>('/auth/token-push', { tokenPush: cuerpo }, 'PUT', jwt);
   } catch (err) {
     const statusHttp =
       err && typeof err === 'object' && 'statusHttp' in err && typeof err.statusHttp === 'number'
         ? err.statusHttp
         : 'sin-respuesta';
-    console.log('[token-push] Registro rechazado', { statusHttp });
+    console.log('[token-push] Registro rechazado', { statusHttp, operacion: decision.accion });
     throw err;
   }
+
+  if (decision.accion === 'desvincular') {
+    if (!confirmaDesvinculacion(respuesta)) {
+      console.log('[token-push] Desvinculación sin confirmación');
+      throw new Error('El backend no confirmó la desvinculación del token.');
+    }
+    console.log('[token-push] Token desvinculado');
+    return;
+  }
+
+  if (!confirmaAlmacenamiento(decision.token, respuesta)) {
+    console.log('[token-push] Registro sin confirmación de almacenamiento', {
+      token: describirTokenPush(decision.token),
+    });
+    throw new Error('El backend no confirmó el almacenamiento del token.');
+  }
+
+  console.log('[token-push] Registro completado', {
+    token: describirTokenPush(decision.token),
+  });
 }
 
 export async function actualizarUbicacion(

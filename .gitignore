@@ -4,3 +4,6 @@ node_modules/
 dist/
 build/
 .expo/
+
+# Clave privada de la cuenta de servicio FCM. No versionar.
+*firebase-adminsdk*.json

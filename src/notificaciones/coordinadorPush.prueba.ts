@@ -16,7 +16,7 @@ function crearHarness(opciones?: {
   plataforma?: boolean;
   permisoInicial?: string;
   permisoPedido?: string;
-  token?: string | (() => Promise<string>);
+  token?: string | null | (() => Promise<string | null>);
 }) {
   const guardados: Guardado[] = [];
   const errores: string[] = [];
@@ -34,7 +34,10 @@ function crearHarness(opciones?: {
       return permiso;
     },
     obtenerExpoPushToken: async () => {
-      const token = opciones?.token ?? 'ExpoPushToken[aaaaaaaaaaaaaaaaaaaa]';
+      if (!opciones || !Object.prototype.hasOwnProperty.call(opciones, 'token')) {
+        return 'ExpoPushToken[aaaaaaaaaaaaaaaaaaaa]';
+      }
+      const token = opciones.token ?? null;
       return typeof token === 'function' ? token() : token;
     },
     guardarToken: async (tokenPush, jwt) => {
@@ -128,6 +131,8 @@ async function errorDeConexionNoRompe(): Promise<void> {
 
 async function falloAlGuardarNoRompe(): Promise<void> {
   const guardados: Guardado[] = [];
+  const errores: string[] = [];
+  const pasos: string[] = [];
   const coordinador = crearCoordinadorPush({
     esPlataformaCompatible: () => true,
     asegurarCanal: async () => undefined,
@@ -138,10 +143,17 @@ async function falloAlGuardarNoRompe(): Promise<void> {
       guardados.push({ tokenPush: 'intento' });
       throw new Error('backend');
     },
-    registrarError: () => undefined,
+    registrarError: (contexto) => {
+      errores.push(contexto);
+    },
+    diagnosticar: (paso) => {
+      pasos.push(paso);
+    },
   });
   await coordinador.registrar('registrado-2');
   assert(guardados.length === 1, 'Intenta guardar el token con formato ExponentPushToken.');
+  assert(errores.length === 1, 'Si el backend rechaza el registro, el error queda visible.');
+  assert(!pasos.includes('registro-aceptado'), 'Un rechazo del backend no se marca como completado.');
 }
 
 async function eliminaAlCerrarSesion(): Promise<void> {
@@ -193,6 +205,52 @@ async function cierreDuranteLaObtencion(): Promise<void> {
   assert(harness.guardados[0]?.jwt === 'jwt-a', 'El null sale con el JWT de la sesión que cierra.');
 }
 
+async function falloFirebaseNoLlamaAlEndpoint(): Promise<void> {
+  let intentos = 0;
+  const guardados: Guardado[] = [];
+  const errores: string[] = [];
+  const coordinador = crearCoordinadorPush({
+    esPlataformaCompatible: () => true,
+    asegurarCanal: async () => undefined,
+    leerPermiso: async () => 'granted',
+    pedirPermiso: async () => 'granted',
+    obtenerExpoPushToken: async () => {
+      intentos += 1;
+      if (intentos === 1) {
+        throw new Error('Default FirebaseApp is not initialized');
+      }
+      return 'ExpoPushToken[eeeeeeeeeeeeeeeeeeee]';
+    },
+    guardarToken: async (tokenPush, jwt) => {
+      guardados.push({ tokenPush, jwt });
+    },
+    registrarError: (contexto) => {
+      errores.push(contexto);
+    },
+  });
+
+  await coordinador.registrar('viajero-firebase');
+  assert(guardados.length === 0, 'Si Firebase falla, no se llama al endpoint.');
+  assert(errores.length === 1, 'El fallo de Firebase queda visible.');
+
+  await coordinador.registrar('viajero-firebase');
+  assert(guardados.length === 1, 'Cuando Firebase ya entrega un token, el reintento sí lo envía.');
+  assert(
+    guardados[0]?.tokenPush === 'ExpoPushToken[eeeeeeeeeeeeeeeeeeee]',
+    'El reintento envía el Expo Push Token real.',
+  );
+}
+
+async function tokenNullNoSeEnvia(): Promise<void> {
+  const harness = crearHarness({
+    permisoInicial: 'granted',
+    token: null,
+  });
+  await harness.coordinador.registrar('viajero-null');
+  assert(harness.guardados.length === 0, 'Si el token es null, no se envía.');
+  assert(harness.errores.length === 1, 'La ausencia de token queda visible.');
+}
+
 async function tokenInvalido(): Promise<void> {
   const harness = crearHarness({
     permisoInicial: 'granted',
@@ -219,6 +277,8 @@ async function main(): Promise<void> {
   await tresTiposDeCuenta();
   await permisoYaConcedido();
   await errorDeConexionNoRompe();
+  await falloFirebaseNoLlamaAlEndpoint();
+  await tokenNullNoSeEnvia();
   await falloAlGuardarNoRompe();
   await eliminaAlCerrarSesion();
   await noMezclaCuentas();

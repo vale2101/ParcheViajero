@@ -85,10 +85,15 @@ const coordinador = crearCoordinadorPush({
     diagnosticar('project-id', { projectId, origen });
 
     const token = await Notifications.getExpoPushTokenAsync({ projectId });
-    diagnosticar('token-generado', { token: enmascararTokenPush(token.data) });
-    return token.data;
+    const valor = token?.data;
+    if (typeof valor !== 'string' || !/^Expo(?:nent)?PushToken\[[^\]]+\]$/.test(valor)) {
+      throw new Error('No se generó un Expo Push Token.');
+    }
+    diagnosticar('token-generado', { token: enmascararTokenPush(valor) });
+    return valor;
   },
-  guardarToken: (tokenPush, jwt) => actualizarTokenPush(tokenPush, jwt),
+  guardarToken: (tokenPush, jwt) =>
+    actualizarTokenPush(tokenPush, jwt, tokenPush === null ? { desvincular: true } : undefined),
   registrarError: (contexto, err) => {
     logError(contexto, ocultarToken(err));
   },

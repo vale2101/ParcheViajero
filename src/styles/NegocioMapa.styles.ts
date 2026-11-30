@@ -1,7 +1,8 @@
+import { colors, fontSizes } from './theme';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: 'transparent' },
+  screen: { flex: 1, backgroundColor: colors.transparente },
   content: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  placeholder: { color: '#a3a3a3', fontSize: 15 },
+  placeholder: { color: colors.placeholderGris, fontSize: fontSizes.lg },
 });

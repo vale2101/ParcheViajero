@@ -1,13 +1,14 @@
+import { colors, spacing } from './theme';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBottom: 8,
-    backgroundColor: '#FFF8E9',
+    paddingBottom: spacing.sm,
+    backgroundColor: colors.crema,
     borderBottomWidth: 1,
-    borderBottomColor: '#E8D9B8',
+    borderBottomColor: colors.bordeCalido,
   },
   logo: { height: 48, aspectRatio: 1.8 },
   campana: {

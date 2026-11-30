@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { NOMBRES_PASOS, TOTAL_PASOS } from '../hooks/useServicioWizard';
@@ -33,7 +34,7 @@ export default function WizardProgress({ paso, onIr }: Props) {
               accessibilityLabel={`${nombre}${hecho ? ', completado' : actual ? ', paso actual' : ''}`}>
               <View style={[styles.dot, hecho && styles.dotDone, actual && styles.dotActual]}>
                 {hecho ? (
-                  <Ionicons name="checkmark" size={14} color="#FEBA03" />
+                  <Ionicons name="checkmark" size={14} color={colors.oro} />
                 ) : (
                   <Text style={[styles.dotText, actual && styles.dotTextActual]}>{i + 1}</Text>
                 )}

@@ -1,13 +1,14 @@
+import { colors, fontSizes, fontWeights, spacing } from './theme';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: 'transparent' },
+  screen: { flex: 1, backgroundColor: colors.transparente },
   content: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: 32,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xxl,
   },
   avatar: {
     width: 72,
@@ -15,11 +16,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 36,
-    backgroundColor: '#1E3A8A',
-    marginBottom: 8,
+    backgroundColor: colors.azulTitulo,
+    marginBottom: spacing.sm,
   },
-  avatarText: { fontSize: 28, fontWeight: '700', color: '#F5B700' },
-  name: { fontSize: 18, fontWeight: '600', color: '#1E3A8A' },
-  email: { color: '#a3a3a3', marginBottom: 16 },
-  button: { width: '100%', marginTop: 16 },
+  avatarText: { fontSize: fontSizes.destacado, fontWeight: fontWeights.bold, color: colors.oroBrillo },
+  name: { fontSize: fontSizes.xxl, fontWeight: fontWeights.semibold, color: colors.azulTitulo },
+  email: { color: colors.placeholderGris, marginBottom: spacing.lg },
+  button: { width: '100%', marginTop: spacing.lg },
 });

@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -59,7 +60,7 @@ const coordinador = crearCoordinadorPush({
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
       enableVibrate: true,
-      lightColor: '#064BC2',
+      lightColor: colors.azul,
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
       showBadge: true,
     });

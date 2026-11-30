@@ -19,7 +19,7 @@ import { logError, mensajeErrorUsuario } from '../../utils/errorApp';
 import { getEstadoVisual } from '../../utils/estadoServicio';
 import { coordenadasValidas, formatearPrecioCOP } from '../../utils/formatoServicio';
 import CategoriaSticker from '../../components/CategoriaSticker';
-import { colors } from '../../styles/theme';
+import { colors, spacing } from '../../styles/theme';
 import FondoEscena from '../../components/FondoEscena';
 import { styles } from '../../styles/Admin.styles';
 
@@ -213,20 +213,20 @@ export default function AdminServicioDetalleScreen() {
               )}
             </View>
 
-            <View style={{ gap: 6 }}>
+            <View style={{ gap: spacing.tight }}>
               <Text style={styles.sectionTitle}>Descripción</Text>
               <Text style={styles.bodyText}>{servicio.descripcion?.trim() || 'No especificado'}</Text>
             </View>
 
             {(servicio.imagenes?.length ?? 0) > 1 && (
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: spacing.base }}>
                 <Text style={styles.sectionTitle}>Imágenes</Text>
                 <TiraImagenes imagenes={servicio.imagenes ?? []} indice={indiceFoto} onSelect={setIndiceFoto} />
               </View>
             )}
 
             {pendiente && (
-              <View style={{ gap: 8 }}>
+              <View style={{ gap: spacing.sm }}>
                 <Text style={styles.sectionTitle}>Observaciones (opcional)</Text>
                 <Text style={styles.infoLabel}>Obligatorias solo si rechazas el servicio.</Text>
                 <TextInput
@@ -254,7 +254,7 @@ export default function AdminServicioDetalleScreen() {
                     onPress={() => pedirConfirmacion('aprobado')}
                     disabled={enviando}
                     accessibilityRole="button">
-                    <Ionicons name="checkmark-circle-outline" size={20} color="#fff" />
+                    <Ionicons name="checkmark-circle-outline" size={20} color={colors.blanco} />
                     <Text style={styles.btnApproveText}>Aprobar servicio</Text>
                   </Pressable>
                   <Pressable

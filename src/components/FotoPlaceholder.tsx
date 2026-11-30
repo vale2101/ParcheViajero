@@ -1,3 +1,4 @@
+import { borderWidths, colors, fontSizes, radius, spacing } from '../styles/theme';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { getCategoriaVisual } from '../utils/categoriaVisual';
 
@@ -19,14 +20,14 @@ export default function FotoPlaceholder({ categoria, style, grande, plano }: Pro
           justifyContent: 'center',
           ...(plano
             ? { width: '100%' as const, height: '100%' as const }
-            : { borderWidth: 1, borderColor: '#E8D4AE', borderRadius: 14 }),
+            : { borderWidth: borderWidths.thin, borderColor: colors.borde, borderRadius: radius.control }),
         },
         style,
       ]}
       accessibilityLabel="Imagen predeterminada del servicio">
       <Text style={{ fontSize: grande ? 56 : 32 }}>{v.emoji}</Text>
       {grande && (
-        <Text style={{ fontSize: 12, color: '#5F6F8A', marginTop: 4 }}>Sin fotografías registradas</Text>
+        <Text style={{ fontSize: fontSizes.sm, color: colors.textoSec, marginTop: spacing.xs }}>Sin fotografías registradas</Text>
       )}
     </View>
   );

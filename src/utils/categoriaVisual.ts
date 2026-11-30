@@ -15,16 +15,16 @@ export interface CategoriaStickerVisual {
 
 
 const MAPA_CATEGORIAS: Record<string, CategoriaVisual> = {
-  restaurante: { emoji: '🍴', color: '#0147B9' },
-  hotel: { emoji: '🛏️', color: '#5B21B6' },
-  'atractivo turístico': { emoji: '📍', color: '#059669' },
-  cafetería: { emoji: '☕', color: '#92400E' },
-  bar: { emoji: '🍺', color: '#B45309' },
+  restaurante: { emoji: '🍴', color: colors.azulMarca },
+  hotel: { emoji: '🛏️', color: colors.violeta },
+  'atractivo turístico': { emoji: '📍', color: colors.verdeBorde },
+  cafetería: { emoji: '☕', color: colors.marron },
+  bar: { emoji: '🍺', color: colors.ambar },
 };
 
-const DEFAULT_VISUAL: CategoriaVisual = { emoji: '📍', color: '#0147B9' };
+const DEFAULT_VISUAL: CategoriaVisual = { emoji: '📍', color: colors.azulMarca };
 
-export const DESTACADO_VISUAL: CategoriaVisual = { emoji: '⭐', color: '#FEBA03' };
+export const DESTACADO_VISUAL: CategoriaVisual = { emoji: '⭐', color: colors.oro };
 
 export function getCategoriaVisual(nombreCategoria?: string): CategoriaVisual {
   if (!nombreCategoria) return DEFAULT_VISUAL;
@@ -33,12 +33,12 @@ export function getCategoriaVisual(nombreCategoria?: string): CategoriaVisual {
 
 const STICKERS: Record<string, CategoriaStickerVisual> = {
   cafeteria: { icono: 'coffee-outline', fondo: colors.doradoSuave, borde: colors.dorado, texto: colors.doradoTexto },
-  restaurante: { icono: 'silverware-fork-knife', fondo: '#FDE7D6', borde: '#E8C4A8', texto: '#8A3E12' },
-  hotel: { icono: 'bed-outline', fondo: colors.azulSuave, borde: '#C5D7F6', texto: colors.azul },
-  alojamiento: { icono: 'bed-outline', fondo: colors.azulSuave, borde: '#C5D7F6', texto: colors.azul },
-  hospedaje: { icono: 'bed-outline', fondo: colors.azulSuave, borde: '#C5D7F6', texto: colors.azul },
-  'atractivo turistico': { icono: 'terrain', fondo: colors.verdeSuave, borde: '#B7DFC9', texto: colors.verde },
-  turismo: { icono: 'terrain', fondo: colors.verdeSuave, borde: '#B7DFC9', texto: colors.verde },
+  restaurante: { icono: 'silverware-fork-knife', fondo: colors.fondoRestaurante, borde: colors.bordeRestaurante, texto: colors.textoRestaurante },
+  hotel: { icono: 'bed-outline', fondo: colors.azulSuave, borde: colors.bordeHotel, texto: colors.azul },
+  alojamiento: { icono: 'bed-outline', fondo: colors.azulSuave, borde: colors.bordeHotel, texto: colors.azul },
+  hospedaje: { icono: 'bed-outline', fondo: colors.azulSuave, borde: colors.bordeHotel, texto: colors.azul },
+  'atractivo turistico': { icono: 'terrain', fondo: colors.verdeSuave, borde: colors.bordeTurismo, texto: colors.verde },
+  turismo: { icono: 'terrain', fondo: colors.verdeSuave, borde: colors.bordeTurismo, texto: colors.verde },
   bar: { icono: 'beer-outline', fondo: colors.beige, borde: colors.borde, texto: colors.azulOscuro },
 };
 

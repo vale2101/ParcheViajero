@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../styles/theme';
+import { borderWidths, colors, fontSizes, fontWeights, radius, spacing } from '../styles/theme';
 
 interface Props {
   label: string;
@@ -10,7 +10,7 @@ interface Props {
 export default function Chip({ label, active, onPress }: Props) {
   const estilo = {
     borderRadius: radius.xl,
-    borderWidth: 1.5,
+    borderWidth: borderWidths.medium,
     borderColor: active ? colors.azulOscuro : colors.borde,
     backgroundColor: active ? colors.azulOscuro : colors.superficie,
     paddingHorizontal: spacing.md,
@@ -19,8 +19,8 @@ export default function Chip({ label, active, onPress }: Props) {
   const etiqueta = (
     <Text
       style={{
-        fontSize: 13,
-        fontWeight: '700',
+        fontSize: fontSizes.md,
+        fontWeight: fontWeights.bold,
         color: active ? colors.dorado : colors.azulOscuro,
       }}>
       {label}

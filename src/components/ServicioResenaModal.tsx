@@ -10,7 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { getCategoriaVisual } from '../utils/categoriaVisual';
 import { MENSAJE_ERROR_DATOS } from '../utils/errorApp';
 import { nombreAutorResena } from '../utils/resenaAutor';
-import { colors } from '../styles/theme';
+import { colors, spacing } from '../styles/theme';
 import { styles } from '../styles/ServicioResenaModal.styles';
 import Button from './Button';
 import { SkeletonListItem } from './Skeleton';
@@ -44,7 +44,7 @@ function FilaDato({
   if (!valor) return null;
   return (
     <View style={styles.infoRow}>
-      <Ionicons name={icono} size={18} color={colors.azul} style={{ marginTop: 2 }} />
+      <Ionicons name={icono} size={18} color={colors.azul} style={{ marginTop: spacing.xxs }} />
       <View style={{ flex: 1 }}>
         <Text style={styles.infoLabel}>{etiqueta}</Text>
         <Text style={styles.infoValue}>{valor}</Text>
@@ -265,7 +265,7 @@ export default function ServicioFichaModal({
         </View>
 
         {cargando && (
-          <View style={{ gap: 12, paddingVertical: 8 }}>
+          <View style={{ gap: spacing.md, paddingVertical: spacing.sm }}>
             <SkeletonListItem />
             <SkeletonListItem />
           </View>

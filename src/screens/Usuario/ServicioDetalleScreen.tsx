@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCategorias, type Categoria } from '../../api/categoria';
 import { getMunicipios, type Municipio } from '../../api/municipio';
 import { getResenasByServicio, type Resena } from '../../api/resena';
 import { getServicioById, type Servicio } from '../../api/servicio';
-import { getUsuarioById, type Usuario } from '../../api/usuario';
 import AdminSubHeader from '../../components/AdminSubHeader';
 import Button from '../../components/Button';
 import CategoriaSticker from '../../components/CategoriaSticker';
@@ -25,7 +24,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useFavoritos } from '../../context/FavoritosContext';
 import { styles as admin } from '../../styles/Admin.styles';
 import { styles } from '../../styles/ServicioViajeroDetalle.styles';
-import { colors } from '../../styles/theme';
+import { colors, spacing } from '../../styles/theme';
 import { logError, mensajeErrorUsuario } from '../../utils/errorApp';
 import { coordenadasValidas, formatearPrecioCOP } from '../../utils/formatoServicio';
 import { nombreAutorResena } from '../../utils/resenaAutor';
@@ -59,7 +58,6 @@ function textoParam(valor: string | string[] | undefined): string | undefined {
 export default function ServicioDetalleScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const id = textoParam(params.id);
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { user, isGuest } = useAuth();
@@ -70,7 +68,6 @@ export default function ServicioDetalleScreen() {
   const [servicio, setServicio] = useState<ServicioDetalle | null>(null);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [municipios, setMunicipios] = useState<Municipio[]>([]);
-  const [propietario, setPropietario] = useState<Usuario | null>(null);
   const [resenas, setResenas] = useState<Resena[]>([]);
   const [errorResenas, setErrorResenas] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -96,7 +93,6 @@ export default function ServicioDetalleScreen() {
     setError(null);
     if (cambia) {
       setServicio(null);
-      setPropietario(null);
       setResenas([]);
       setErrorResenas(null);
       setNoPublicado(false);
@@ -113,7 +109,6 @@ export default function ServicioDetalleScreen() {
 
       if (!servicioPublicado(servicioRes.data)) {
         setServicio(null);
-        setPropietario(null);
         setResenas([]);
         setErrorResenas(null);
         setNoPublicado(true);
@@ -126,20 +121,16 @@ export default function ServicioDetalleScreen() {
       setCategorias(categoriasRes.data);
       setMunicipios(municipiosRes.data);
 
-      const [resenasResultado, duenoResultado] = await Promise.allSettled([
-        getResenasByServicio(detalle._id),
-        detalle.usuario_id ? getUsuarioById(detalle.usuario_id) : Promise.resolve(null),
-      ]);
-      if (!vigente()) return;
-
-      if (resenasResultado.status === 'fulfilled') {
-        setResenas(resenasResultado.value.data);
+      try {
+        const resenasRes = await getResenasByServicio(detalle._id);
+        if (!vigente()) return;
+        setResenas(resenasRes.data);
         setErrorResenas(null);
-      } else {
+      } catch (errorResenasCarga) {
+        if (!vigente()) return;
         setResenas([]);
-        setErrorResenas(mensajeErrorUsuario(resenasResultado.reason, 'No hemos podido obtener las reseñas'));
+        setErrorResenas(mensajeErrorUsuario(errorResenasCarga, 'No hemos podido obtener las reseñas'));
       }
-      setPropietario(duenoResultado.status === 'fulfilled' ? (duenoResultado.value?.data ?? null) : null);
     } catch (e) {
       if (!vigente()) return;
       logError('No se pudo cargar el detalle del servicio', e);
@@ -251,7 +242,7 @@ export default function ServicioDetalleScreen() {
                   <Text style={admin.bigName}>{servicio.nombre}</Text>
                   <CategoriaSticker nombre={categoriaNombre} />
                 </View>
-                <View style={{ alignItems: 'flex-end', gap: 8 }}>
+                <View style={{ alignItems: 'flex-end', gap: spacing.sm }}>
                   {puedeResenar && (
                     <Pressable
                       style={styles.corazon}
@@ -307,13 +298,13 @@ export default function ServicioDetalleScreen() {
                 )}
               </View>
 
-              <View style={{ gap: 6 }}>
+              <View style={{ gap: spacing.tight }}>
                 <Text style={admin.sectionTitle}>Descripción</Text>
                 <Text style={admin.bodyText}>{servicio.descripcion?.trim() || 'No especificado'}</Text>
               </View>
 
               {(servicio.imagenes?.length ?? 0) > 1 && (
-                <View style={{ gap: 10 }}>
+                <View style={{ gap: spacing.base }}>
                   <Text style={admin.sectionTitle}>Imágenes</Text>
                   <TiraImagenes imagenes={servicio.imagenes ?? []} indice={indiceFoto} onSelect={setIndiceFoto} />
                 </View>
@@ -362,20 +353,6 @@ export default function ServicioDetalleScreen() {
                   <LocationPickerMap key={servicio._id} vista={vista} marcador={marcador} interactivo={false} height={220} />
                 </View>
               )}
-
-              <Text style={admin.sectionTitle}>Negocio propietario</Text>
-              <View style={admin.sectionCard}>
-                <InfoRow icono="storefront-outline" etiqueta="Nombre" valor={propietario?.nombre} />
-                <InfoRow icono="mail-outline" etiqueta="Correo" valor={propietario?.email} />
-                <InfoRow icono="call-outline" etiqueta="Teléfono" valor={propietario?.telefono} />
-                {!!servicio.usuario_id && (
-                  <Button
-                    text="Ver negocio"
-                    onPress={() => router.push(`/usuario/negocio/${servicio.usuario_id}`)}
-                    secondary
-                  />
-                )}
-              </View>
             </>
           )}
         </ScrollView>
@@ -387,7 +364,7 @@ export default function ServicioDetalleScreen() {
                 <Pressable
                   onPress={() => setResenando(true)}
                   style={({ pressed }) => [styles.botonToque, pressed && styles.presionado]}
-                  android_ripple={{ color: '#0A2F5C' }}
+                  android_ripple={{ color: colors.azulRipple }}
                   accessibilityRole="button"
                   accessibilityLabel="Dejar reseña">
                   <Text style={styles.textoResena}>Dejar reseña</Text>
@@ -401,7 +378,7 @@ export default function ServicioDetalleScreen() {
                 onPress={comoLlegar}
                 disabled={!hayCoordenadas}
                 style={({ pressed }) => [styles.botonToque, pressed && hayCoordenadas && styles.presionado]}
-                android_ripple={hayCoordenadas ? { color: '#E8F0FD' } : undefined}
+                android_ripple={hayCoordenadas ? { color: colors.azulSuave } : undefined}
                 accessibilityRole="button"
                 accessibilityLabel="Cómo llegar"
                 accessibilityState={{ disabled: !hayCoordenadas }}>

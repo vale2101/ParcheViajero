@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import { colors, radius, sombra, spacing, typography } from '../styles/theme';
+import { borderWidths, colors, radius, sombra, spacing, typography } from '../styles/theme';
 import MontanasDeco from './MontanasDeco';
 
 interface Props {
@@ -16,7 +16,7 @@ export default function TarjetaSaludo({ titulo, subtitulo, izquierda, derecha }:
       style={{
         borderRadius: radius.lg,
         backgroundColor: colors.superficie,
-        borderWidth: 1,
+        borderWidth: borderWidths.thin,
         borderColor: colors.borde,
         padding: spacing.lg,
         overflow: 'hidden',
@@ -35,7 +35,7 @@ export default function TarjetaSaludo({ titulo, subtitulo, izquierda, derecha }:
         {izquierda}
         <View style={{ flex: 1 }}>
           <Text style={typography.titulo}>{titulo}</Text>
-          <Text style={[typography.cuerpo, { color: colors.textoSec, marginTop: 4 }]}>
+          <Text style={[typography.cuerpo, { color: colors.textoSec, marginTop: spacing.xs }]}>
             {subtitulo}
           </Text>
         </View>

@@ -8,7 +8,7 @@ import SearchBar from '../../components/SearchBar';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { eliminarResenaAdmin, type ResenaAdmin } from '../../api/admin';
 import { useAdminResenas } from '../../hooks/useAdminResenas';
-import { colors } from '../../styles/theme';
+import { colors, spacing } from '../../styles/theme';
 import FondoEscena from '../../components/FondoEscena';
 import { styles } from '../../styles/Admin.styles';
 
@@ -89,7 +89,7 @@ export default function AdminResenasScreen() {
         refreshing={cargando && cargado}
         onRefresh={recargar}
         ListHeaderComponent={
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: spacing.md }}>
             {!!aviso && (
               <View style={styles.okBox} accessibilityLiveRegion="polite">
                 <Ionicons name="checkmark-circle" size={20} color={colors.verde} />

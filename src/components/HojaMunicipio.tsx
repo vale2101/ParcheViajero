@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Municipio } from '../api/municipio';
-import { colors, radius, spacing, typography } from '../styles/theme';
+import { colors, fontSizes, fontWeights, radius, spacing, typography } from '../styles/theme';
 import DecoRutaCinta from './DecoRutaCinta';
 import MontanasDeco from './MontanasDeco';
 
@@ -43,7 +43,7 @@ export default function HojaMunicipio({
         <Animated.View style={[estilos.hoja, { transform: [{ translateY: subida }] }]}>
           <View style={estilos.cabecera}>
             <Text style={typography.subtitulo}>¿Por dónde se te antoja el parche?</Text>
-            <Text style={[typography.caption, { marginTop: 4, maxWidth: '68%' }]}>
+            <Text style={[typography.caption, { marginTop: spacing.xs, maxWidth: '68%' }]}>
               Filtra por municipio de Caldas
             </Text>
             <View style={estilos.cinta} pointerEvents="none">
@@ -96,7 +96,7 @@ const estilos = StyleSheet.create({
   fondo: { flex: 1, justifyContent: 'flex-end' },
   velo: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(18, 59, 121, 0.4)',
+    backgroundColor: colors.azulHoja,
   },
   hoja: {
     backgroundColor: colors.crema,
@@ -114,10 +114,10 @@ const estilos = StyleSheet.create({
   },
   cinta: { position: 'absolute', right: -4, top: -4 },
   opcion: {
-    paddingVertical: 14,
+    paddingVertical: spacing.inset,
     borderBottomWidth: 1,
     borderBottomColor: colors.borde,
   },
-  opcionTexto: { fontSize: 15, color: colors.texto },
-  opcionActiva: { color: colors.azul, fontWeight: '700' },
+  opcionTexto: { fontSize: fontSizes.lg, color: colors.texto },
+  opcionActiva: { color: colors.azul, fontWeight: fontWeights.bold },
 });

@@ -1,3 +1,4 @@
+import { colors, opacity } from '../styles/theme';
 import { Modal, Pressable, Text, View } from 'react-native';
 import Button from '../components/Button';
 import Loader from './Loader';
@@ -58,14 +59,14 @@ export default function ConfirmDialog({
             <Pressable
               style={[
                 styles.confirmDanger,
-                tono === 'exito' && { backgroundColor: '#047857' },
-                cargando && { opacity: 0.6 },
+                tono === 'exito' && { backgroundColor: colors.verde },
+                cargando && { opacity: opacity.cargando },
               ]}
               onPress={onConfirm}
               disabled={cargando}
               accessibilityRole="button">
               {cargando ? (
-                <Loader tipo="boton" color="#fff" />
+                <Loader tipo="boton" color={colors.blanco} />
               ) : (
                 <Text style={styles.confirmDangerText}>{confirmarTexto}</Text>
               )}

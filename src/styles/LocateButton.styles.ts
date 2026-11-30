@@ -1,3 +1,4 @@
+import { colors, radius, shadows } from './theme';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
@@ -7,15 +8,11 @@ export const styles = StyleSheet.create({
     left: 20,
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: radius.xl,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FDFBF6',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 4,
+    backgroundColor: colors.cremaPapel,
+    ...shadows.flotante,
     zIndex: 3,
   },
 });

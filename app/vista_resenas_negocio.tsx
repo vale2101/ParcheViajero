@@ -1,3 +1,4 @@
+import { colors, spacing } from '../src/styles/theme';
 import { ScrollView, StyleSheet } from 'react-native';
 import ScreenHeader from '../src/components/ScreenHeader';
 import ResenasNegocioSection from '../src/components/ResenasNegocioSection';
@@ -16,6 +17,6 @@ export default function PruebaResenasNegocio() {
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: '#FDFBF6' },
-  content: { padding: 24 },
+  screen: { backgroundColor: colors.cremaPapel },
+  content: { padding: spacing.xl },
 });

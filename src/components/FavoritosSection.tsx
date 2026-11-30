@@ -1,3 +1,4 @@
+import { colors, spacing } from '../styles/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -63,7 +64,7 @@ export default function FavoritosSection() {
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <View style={styles.titleWrap}>
-          <Ionicons name="star" size={18} color="#E9B85B" />
+          <Ionicons name="star" size={18} color={colors.dorado} />
           <Text style={styles.sectionTitle}>Mis favoritos</Text>
         </View>
         {favoritos.length > 0 && (
@@ -74,7 +75,7 @@ export default function FavoritosSection() {
       </View>
 
       {cargando ? (
-        <View style={{ gap: 12 }}>
+        <View style={{ gap: spacing.md }}>
           <SkeletonListItem />
           <SkeletonListItem />
         </View>
@@ -85,7 +86,7 @@ export default function FavoritosSection() {
       ) : favoritos.length === 0 ? (
         <View style={styles.emptyBox}>
           <View style={styles.emptyIcon}>
-            <Ionicons name="map-outline" size={26} color="#8A5A00" />
+            <Ionicons name="map-outline" size={26} color={colors.doradoTexto} />
           </View>
           <Text style={styles.placeholder}>Aún no tienes favoritos guardados</Text>
         </View>
@@ -116,7 +117,7 @@ export default function FavoritosSection() {
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={`Quitar ${fav.nombre} de favoritos`}>
-                  <Ionicons name="heart" size={20} color="#dc2626" />
+                  <Ionicons name="heart" size={20} color={colors.corazon} />
                 </Pressable>
               </View>
             );
@@ -130,7 +131,7 @@ export default function FavoritosSection() {
               <Ionicons
                 name={expandido ? 'chevron-up' : 'chevron-down'}
                 size={18}
-                color="#0147B9"
+                color={colors.azulMarca}
               />
             </Pressable>
           )}

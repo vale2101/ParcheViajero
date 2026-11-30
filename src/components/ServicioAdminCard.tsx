@@ -3,7 +3,7 @@ import Foto from './Foto';
 import { Ionicons } from '@expo/vector-icons';
 import type { ServicioAdmin } from '../api/admin';
 import { formatearFecha } from '../utils/adminFormat';
-import { colors } from '../styles/theme';
+import { colors, rotations, spacing } from '../styles/theme';
 import CategoriaSticker from './CategoriaSticker';
 import EstadoBadge from './EstadoBadge';
 import FotoPlaceholder from './FotoPlaceholder';
@@ -39,7 +39,7 @@ export default function ServicioAdminCard({
   return (
     <View style={styles.card}>
       <Pressable style={styles.cardMain} onPress={onPress} accessibilityRole="button" accessibilityLabel={`Abrir ${s.nombre}`}>
-      <MarcoPolaroid ancho={74} alto={74} rotacion="-5deg" style={{ marginLeft: 2 }}>
+      <MarcoPolaroid ancho={74} alto={74} rotacion={rotations.mini} style={{ marginLeft: spacing.xxs }}>
         {foto ? (
           <Foto
             uri={foto}

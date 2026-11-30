@@ -1,3 +1,4 @@
+import { colors } from '../../src/styles/theme';
 import { Slot } from 'expo-router';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Image as Fondo } from 'expo-image';
@@ -6,7 +7,7 @@ export default function AuthLayout() {
   const { width, height } = useWindowDimensions();
 
   return (
-    <View style={[styles.fondo, { width, minHeight: height, backgroundColor: '#E8D4AE' }]}>
+    <View style={[styles.fondo, { width, minHeight: height, backgroundColor: colors.borde }]}>
       <Fondo
         source={require('../../assets/fotofondo.jpg')}
         style={[styles.fotoFondo, { width, height }]}

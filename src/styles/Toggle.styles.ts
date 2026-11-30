@@ -1,28 +1,29 @@
+import { borderWidths, colors, fontSizes, fontWeights, radius, spacing } from './theme';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#E8D9B8',
+    borderRadius: radius.md,
+    borderWidth: borderWidths.thick,
+    borderColor: colors.bordeCalido,
     overflow: 'hidden',
   },
   option: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 12,
-    backgroundColor: '#FAF4E4',
+    paddingVertical: spacing.md,
+    backgroundColor: colors.superficieCalida,
   },
   optionActive: {
-    backgroundColor: '#0147B9',
+    backgroundColor: colors.azulMarca,
   },
   text: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#0147B9',
+    fontSize: fontSizes.base,
+    fontWeight: fontWeights.semibold,
+    color: colors.azulMarca,
   },
   textActive: {
-    color: '#FEBA03',
+    color: colors.oro,
   },
 });

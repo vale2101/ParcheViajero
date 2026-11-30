@@ -1,3 +1,4 @@
+import { borderWidths, colors, radius, rotations } from '../styles/theme';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
 export default function CintaAdhesiva({
   ancho = 46,
   alto = 16,
-  rotacion = '-8deg',
+  rotacion = rotations.cinta,
   style,
 }: Props) {
   return (
@@ -31,10 +32,10 @@ export default function CintaAdhesiva({
           {
             width: ancho,
             height: alto,
-            borderRadius: 2,
-            backgroundColor: '#E8D6B0',
-            borderWidth: 1,
-            borderColor: 'rgba(176, 148, 96, 0.38)',
+            borderRadius: radius.xs,
+            backgroundColor: colors.cinta,
+            borderWidth: borderWidths.thin,
+            borderColor: colors.bordeCinta,
             transform: [{ rotate: rotacion }],
             overflow: 'hidden',
           },
@@ -47,7 +48,7 @@ export default function CintaAdhesiva({
             left: 0,
             right: 0,
             height: alto * 0.42,
-            backgroundColor: 'rgba(255, 251, 241, 0.42)',
+            backgroundColor: colors.cristalCinta,
           }}
         />
         <View
@@ -57,7 +58,7 @@ export default function CintaAdhesiva({
             bottom: 0,
             left: Math.round(ancho * 0.3),
             width: 5,
-            backgroundColor: 'rgba(255, 251, 241, 0.2)',
+            backgroundColor: colors.cristalTenue,
           }}
         />
       </View>

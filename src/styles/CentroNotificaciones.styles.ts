@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { colors, radius, sombra, spacing } from './theme';
+import { borderWidths, colors, fontSizes, fontWeights, radius, sombra, spacing } from './theme';
 
 export const styles = StyleSheet.create({
   screen: { flex: 1 },
@@ -25,7 +25,7 @@ export const styles = StyleSheet.create({
   tarjeta: {
     backgroundColor: colors.superficie,
     borderRadius: radius.lg,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.borde,
     padding: spacing.lg,
     gap: spacing.sm,
@@ -45,40 +45,40 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.azulSuave,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
+    paddingVertical: spacing.xxs,
   },
   chipTexto: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.extrabold,
     color: colors.azulOscuro,
   },
   punto: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: radius.dot,
     backgroundColor: colors.dorado,
   },
   titulo: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.bold,
     color: colors.azulOscuro,
   },
   tituloNuevo: {
-    fontWeight: '800',
+    fontWeight: fontWeights.extrabold,
   },
   mensaje: {
-    fontSize: 14,
+    fontSize: fontSizes.base,
     color: colors.texto,
     lineHeight: 20,
   },
   fecha: {
-    fontSize: 12,
+    fontSize: fontSizes.sm,
     color: colors.textoSec,
   },
   pie: {
     marginTop: spacing.xs,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: fontSizes.md,
+    fontWeight: fontWeights.bold,
     color: colors.azul,
   },
 });

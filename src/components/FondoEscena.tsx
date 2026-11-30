@@ -1,3 +1,4 @@
+import { colors, opacity } from '../styles/theme';
 import type { ReactNode } from 'react';
 import { ImageBackground, StyleSheet, View } from 'react-native';
 
@@ -17,13 +18,13 @@ const styles = StyleSheet.create({
   caja: {
     flex: 1,
     width: '100%',
-    backgroundColor: '#FFF8E9',
+    backgroundColor: colors.crema,
   },
   foto: {
-    opacity: 0.42,
+    opacity: opacity.debil,
   },
   velo: {
     flex: 1,
-    backgroundColor: 'rgba(255, 248, 233, 0.55)',
+    backgroundColor: colors.escenaVelo,
   },
 });

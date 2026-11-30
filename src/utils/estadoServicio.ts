@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import type { Ionicons } from '@expo/vector-icons';
 import type { EstadoAprobacion } from '../api/servicio';
 
@@ -13,23 +14,23 @@ export const ESTADOS: Record<EstadoAprobacion, EstadoVisual> = {
   pendiente: {
     texto: 'Pendiente de aprobación',
     icono: 'time-outline',
-    fg: '#92400E',
-    bg: '#FFF4D6',
-    borde: '#FEBA03',
+    fg: colors.marron,
+    bg: colors.pendienteFondo,
+    borde: colors.oro,
   },
   aprobado: {
     texto: 'Aprobado',
     icono: 'checkmark-circle',
-    fg: '#047857',
-    bg: '#E3F4EC',
-    borde: '#059669',
+    fg: colors.verde,
+    bg: colors.verdeSuave,
+    borde: colors.verdeBorde,
   },
   rechazado: {
     texto: 'Rechazado',
     icono: 'close-circle',
-    fg: '#B91C1C',
-    bg: '#FDE8E8',
-    borde: '#ef4444',
+    fg: colors.rojo,
+    bg: colors.rojoSuave,
+    borde: colors.rojoBorde,
   },
 };
 

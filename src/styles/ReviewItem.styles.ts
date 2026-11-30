@@ -1,14 +1,14 @@
 import { StyleSheet } from 'react-native';
-import { colors as c, sombra } from './theme';
+import { borderWidths, colors as c, fontSizes, fontWeights, radius, sombra, spacing } from './theme';
 
 export const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
-    borderWidth: 1,
+    borderRadius: radius.lg,
+    borderWidth: borderWidths.thin,
     borderColor: c.borde,
     backgroundColor: c.superficie,
-    padding: 12,
-    gap: 6,
+    padding: spacing.md,
+    gap: spacing.tight,
     overflow: 'hidden',
     ...sombra,
   },
@@ -16,10 +16,10 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.sm,
   },
-  autor: { flex: 1, fontSize: 14, fontWeight: '700', color: c.azulOscuro },
-  fecha: { fontSize: 12, color: c.textoSec },
-  comentario: { fontSize: 14, color: c.texto, lineHeight: 20 },
-  verMas: { fontSize: 13, fontWeight: '700', color: c.azul, marginTop: 2 },
+  autor: { flex: 1, fontSize: fontSizes.base, fontWeight: fontWeights.bold, color: c.azulOscuro },
+  fecha: { fontSize: fontSizes.sm, color: c.textoSec },
+  comentario: { fontSize: fontSizes.base, color: c.texto, lineHeight: 20 },
+  verMas: { fontSize: fontSizes.md, fontWeight: fontWeights.bold, color: c.azul, marginTop: spacing.xxs },
 });

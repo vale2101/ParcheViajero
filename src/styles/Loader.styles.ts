@@ -1,38 +1,33 @@
+import { borderWidths, colors, fontSizes, fontWeights, radius, spacing } from './theme';
 import { StyleSheet } from 'react-native';
 
-const AZUL = '#0147B9';
-const AZUL_OSC = '#1E3A8A';
-const ORO = '#FEBA03';
-const CREMA = '#FDFBF6';
-const SUP = '#FAF4E4';
-const BORDE = '#E8D9B8';
 
 export const styles = StyleSheet.create({
   pantalla: {
     flex: 1,
-    backgroundColor: CREMA,
+    backgroundColor: colors.cremaPapel,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
-    gap: 16,
+    padding: spacing.xl,
+    gap: spacing.lg,
     overflow: 'visible',
   },
   pantallaApaisada: {
     flexDirection: 'row',
-    paddingHorizontal: 32,
-    gap: 20,
+    paddingHorizontal: spacing.xxl,
+    gap: spacing.section,
   },
   bloque: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 14,
-    paddingVertical: 40,
-    paddingHorizontal: 16,
+    gap: spacing.inset,
+    paddingVertical: spacing.block,
+    paddingHorizontal: spacing.lg,
   },
   textos: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: spacing.tight,
     maxWidth: '100%',
     flexShrink: 1,
     minWidth: 0,
@@ -40,33 +35,33 @@ export const styles = StyleSheet.create({
   compacto: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: spacing.base,
     alignSelf: 'center',
-    backgroundColor: CREMA,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: BORDE,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    backgroundColor: colors.cremaPapel,
+    borderRadius: radius.pill,
+    borderWidth: borderWidths.thick,
+    borderColor: colors.bordeCalido,
+    paddingHorizontal: spacing.inset,
+    paddingVertical: spacing.sm,
   },
   marca: {
-    fontWeight: '800',
-    fontSize: 22,
-    color: AZUL,
+    fontWeight: fontWeights.extrabold,
+    fontSize: fontSizes.display,
+    color: colors.azulMarca,
     textAlign: 'center',
     width: '100%',
   },
   texto: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#6b6b6b',
+    fontSize: fontSizes.base,
+    fontWeight: fontWeights.semibold,
+    color: colors.textoMuted,
     textAlign: 'center',
     width: '100%',
   },
   textoCompacto: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: AZUL,
+    fontSize: fontSizes.md,
+    fontWeight: fontWeights.semibold,
+    color: colors.azulMarca,
   },
   anilloCaja: {
     alignItems: 'center',
@@ -79,9 +74,9 @@ export const styles = StyleSheet.create({
   nucleo: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: SUP,
-    borderWidth: 2,
-    borderColor: BORDE,
+    backgroundColor: colors.superficieCalida,
+    borderWidth: borderWidths.thick,
+    borderColor: colors.bordeCalido,
   },
   logo: {
     width: '72%',

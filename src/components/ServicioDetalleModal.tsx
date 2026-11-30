@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -41,7 +42,7 @@ function Fila({
 
   return (
     <View style={styles.row}>
-      <Ionicons name={icono} size={20} color="#0147B9" style={styles.rowIcon} />
+      <Ionicons name={icono} size={20} color={colors.azulMarca} style={styles.rowIcon} />
       <View style={{ flex: 1 }}>
         <Text style={styles.rowLabel}>{etiqueta}</Text>
         <Text style={styles.rowValue}>{valor}</Text>
@@ -113,7 +114,7 @@ export default function ServicioDetalleModal({
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Cerrar">
-              <Ionicons name="close" size={24} color="#6b6b6b" />
+              <Ionicons name="close" size={24} color={colors.textoMuted} />
             </Pressable>
           </View>
 
@@ -153,7 +154,7 @@ export default function ServicioDetalleModal({
 
             {servicio.estado_aprobacion === 'rechazado' && !!servicio.observacion_revision && (
               <View style={styles.rejectBox}>
-                <Ionicons name="alert-circle-outline" size={18} color="#B91C1C" />
+                <Ionicons name="alert-circle-outline" size={18} color={colors.rojo} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.rejectTitle}>Observación del administrador</Text>
                   <Text style={styles.rejectText}>{servicio.observacion_revision}</Text>

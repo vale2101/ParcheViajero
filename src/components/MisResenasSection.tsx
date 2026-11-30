@@ -8,7 +8,7 @@ import MarcoPolaroid from './MarcoPolaroid';
 import StarRating from './StarRating';
 import { useMisResenas } from '../hooks/useMisResenas';
 import { validarCalificacion } from '../utils/validaciones';
-import { colors } from '../styles/theme';
+import { colors, rotations, spacing } from '../styles/theme';
 import { styles } from '../styles/MisResenasSection.styles';
 
 const MAX_VISIBLES = 1;
@@ -66,7 +66,7 @@ export default function MisResenasSection() {
       </View>
 
       {loading ? (
-        <View style={{ gap: 12 }}>
+        <View style={{ gap: spacing.md }}>
           <SkeletonListItem />
           <SkeletonListItem />
         </View>
@@ -89,7 +89,7 @@ export default function MisResenasSection() {
               return (
                 <View style={styles.card}>
                   <View style={styles.polaroidWrap}>
-                    <MarcoPolaroid ancho={FOTO.ancho} alto={FOTO.alto} rotacion="-3deg">
+                    <MarcoPolaroid ancho={FOTO.ancho} alto={FOTO.alto} rotacion={rotations.leve}>
                       {foto ? (
                         <Foto
                           uri={foto}

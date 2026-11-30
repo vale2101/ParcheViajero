@@ -1,3 +1,4 @@
+import { colors } from '../styles/theme';
 import { useState } from 'react';
 import {
   Controller,
@@ -54,7 +55,7 @@ export default function Field<T extends FieldValues>({
               onBlurProp?.(e);
             }}
             autoCapitalize="none"
-            placeholderTextColor="#a3a3a3"
+            placeholderTextColor={colors.placeholderGris}
             {...input}
           />
           {}

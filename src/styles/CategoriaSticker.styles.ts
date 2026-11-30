@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { sombra } from './theme';
+import { borderWidths, fontSizes, fontWeights, radius, rotations, sombra, spacing } from './theme';
 
 export const styles = StyleSheet.create({
   sticker: {
@@ -9,20 +9,20 @@ export const styles = StyleSheet.create({
     flexShrink: 1,
     maxWidth: '100%',
     gap: 5,
-    marginVertical: 2,
+    marginVertical: spacing.xxs,
     paddingLeft: 7,
     paddingRight: 9,
-    paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
-    transform: [{ rotate: '-2deg' }],
+    paddingVertical: spacing.xs,
+    borderRadius: radius.sm,
+    borderWidth: borderWidths.thin,
+    transform: [{ rotate: rotations.sticker }],
     ...sombra,
   },
   texto: {
     flexShrink: 1,
     minWidth: 0,
-    fontSize: 12,
+    fontSize: fontSizes.sm,
     lineHeight: 16,
-    fontWeight: '700',
+    fontWeight: fontWeights.bold,
   },
 });

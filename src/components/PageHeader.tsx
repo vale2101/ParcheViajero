@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../styles/theme';
+import { colors, fontSizes, spacing, typography } from '../styles/theme';
 
 interface Props {
   titulo: string;
@@ -36,7 +36,7 @@ export default function PageHeader({
       {derecha}
       {!!onPressDerecha && !!etiquetaDerecha && (
         <Pressable onPress={onPressDerecha} hitSlop={8} accessibilityRole="button">
-          <Text style={[typography.subtitulo, { color: colors.azul, fontSize: 14 }]}>
+          <Text style={[typography.subtitulo, { color: colors.azul, fontSize: fontSizes.base }]}>
             {etiquetaDerecha}
           </Text>
         </Pressable>

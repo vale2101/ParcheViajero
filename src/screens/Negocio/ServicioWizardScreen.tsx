@@ -1,3 +1,4 @@
+import { colors } from '../../styles/theme';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -128,7 +129,7 @@ function Contenido() {
           onPress={intentarSalir}
           accessibilityRole="button"
           accessibilityLabel="Cerrar el asistente">
-          <Ionicons name="close" size={26} color="#0147B9" />
+          <Ionicons name="close" size={26} color={colors.azulMarca} />
         </Pressable>
         <Text style={styles.topTitle}>Añadir servicio</Text>
         <View style={styles.iconBtn} />
@@ -153,7 +154,7 @@ function Contenido() {
 
       {w.enviado ? (
         <View style={styles.successBox}>
-          <Ionicons name="checkmark-circle" size={72} color="#059669" />
+          <Ionicons name="checkmark-circle" size={72} color={colors.verdeBorde} />
           <Text style={styles.successTitle}>¡Servicio enviado a revisión!</Text>
           <Text style={styles.successText}>
             Tu servicio quedó como «Pendiente de aprobación». Todavía no está publicado: aparecerá
@@ -218,7 +219,7 @@ function Contenido() {
             <View
               style={{ position: 'absolute', top: insets.top + 60, alignSelf: 'center' }}
               pointerEvents="none">
-              <ActivityIndicator color="#0147B9" />
+              <ActivityIndicator color={colors.azulMarca} />
             </View>
           )}
         </>

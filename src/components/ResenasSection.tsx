@@ -1,3 +1,4 @@
+import { borderWidths, colors, fontSizes, fontWeights, radius, spacing } from '../styles/theme';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -28,7 +29,7 @@ export default function ResenasSection() {
         value={query}
         onChangeText={setQuery}
         placeholder="Busca un restaurante o lugar por nombre"
-        placeholderTextColor="#a3a3a3"
+        placeholderTextColor={colors.placeholderGris}
       />
 
       {query.trim().length > 0 && (
@@ -52,27 +53,27 @@ export default function ResenasSection() {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 10 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1E3A8A' },
+  container: { gap: spacing.base },
+  sectionTitle: { fontSize: fontSizes.xl, fontWeight: fontWeights.bold, color: colors.azulTitulo },
   input: {
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#e5e5e5',
-    backgroundColor: '#FDFBF6',
-    padding: 14,
-    fontSize: 15,
-    color: '#171717',
+    borderRadius: radius.md,
+    borderWidth: borderWidths.thick,
+    borderColor: colors.bordeNeutro,
+    backgroundColor: colors.cremaPapel,
+    padding: spacing.inset,
+    fontSize: fontSizes.lg,
+    color: colors.textoNeutral,
   },
   resultsList: { maxHeight: 240 },
-  placeholder: { color: '#a3a3a3', fontSize: 13, textAlign: 'center', marginVertical: 12 },
+  placeholder: { color: colors.placeholderGris, fontSize: fontSizes.md, textAlign: 'center', marginVertical: spacing.md },
   resultCard: {
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#e5e5e5',
-    backgroundColor: '#FDFBF6',
-    padding: 12,
-    marginBottom: 8,
+    borderRadius: radius.md,
+    borderWidth: borderWidths.thick,
+    borderColor: colors.bordeNeutro,
+    backgroundColor: colors.cremaPapel,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
   },
-  resultName: { fontSize: 15, fontWeight: '600', color: '#1E3A8A' },
-  resultSubtitle: { fontSize: 12, color: '#a3a3a3', marginTop: 2 },
+  resultName: { fontSize: fontSizes.lg, fontWeight: fontWeights.semibold, color: colors.azulTitulo },
+  resultSubtitle: { fontSize: fontSizes.sm, color: colors.placeholderGris, marginTop: spacing.xxs },
 });

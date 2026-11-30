@@ -90,8 +90,8 @@ export function SkeletonStat() {
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-        borderRadius: 18,
-        padding: 14,
+        borderRadius: radius.card,
+        padding: spacing.inset,
         minHeight: 74,
       }}>
       <Skeleton width={46} height={46} radius={14} />

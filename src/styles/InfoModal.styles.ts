@@ -1,3 +1,4 @@
+import { colors, fontSizes, fontWeights, radius, shadows, spacing } from './theme';
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
@@ -7,50 +8,43 @@ export const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: colors.veloFuerte,
   },
   container: {
     position: 'absolute',
     left: '10%',
     right: '10%',
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 8,
+    backgroundColor: colors.blanco,
+    borderRadius: radius.lg,
+    padding: spacing.section,
+    ...shadows.hoja
   },
   content: {
-    marginBottom: 20,
+    marginBottom: spacing.section,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1E3A8A',
-    marginBottom: 12,
+    fontSize: fontSizes.titulo,
+    fontWeight: fontWeights.bold,
+    color: colors.azulTitulo,
+    marginBottom: spacing.md,
     textAlign: 'center',
   },
   text: {
-    fontSize: 16,
+    fontSize: fontSizes.xl,
     lineHeight: 24,
-    color: '#374151',
+    color: colors.textoCuerpo,
     textAlign: 'center',
   },
   closeButton: {
     alignSelf: 'center',
-    backgroundColor: '#0147B9',
-    paddingHorizontal: 24,
-    paddingVertical: 10,
-    borderRadius: 8,
+    backgroundColor: colors.azulMarca,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.base,
+    borderRadius: radius.sm,
   },
   closeText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: 'white',
+    fontSize: fontSizes.xl,
+    fontWeight: fontWeights.semibold,
+    color: colors.blanco,
   },
 });

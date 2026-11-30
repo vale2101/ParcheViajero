@@ -1,3 +1,4 @@
+import { rotations, spacing } from '../styles/theme';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import type { Servicio } from '../api/servicio';
 import { styles } from '../styles/UsuarioInicio.styles';
@@ -41,7 +42,7 @@ export default function DestacadoCalificados({
         accessibilityRole="button"
         accessibilityLabel={`Parche estrella: ${estrella.nombre}`}
         style={styles.destacadoHero}>
-        <MarcoPolaroid ancho={anchoFoto} alto={altoFoto} rotacion="-3deg">
+        <MarcoPolaroid ancho={anchoFoto} alto={altoFoto} rotacion={rotations.leve}>
           {foto ? (
             <Foto uri={foto} recyclingKey={estrella._id} style={{ width: anchoFoto, height: altoFoto }} />
           ) : (
@@ -85,7 +86,7 @@ export default function DestacadoCalificados({
                     <FotoPlaceholder plano categoria={cat} style={styles.destacadoMiniImg} />
                   )}
                 </View>
-                <View style={{ flex: 1, gap: 2 }}>
+                <View style={{ flex: 1, gap: spacing.xxs }}>
                   <Text style={styles.puesto}>#{i + 2}</Text>
                   <Text style={styles.destacadoMiniNombre} numberOfLines={2}>
                     {s.nombre}

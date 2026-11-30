@@ -7,18 +7,30 @@ export interface AvisoRecibido {
   origen: 'inicial' | 'toque';
 }
 
+export interface AvisoEnPantalla {
+  id: string;
+  titulo: string;
+  mensaje: string;
+  datos: unknown;
+  tipo: string | null;
+  servicioId: string | null;
+  resenaId: string | null;
+}
+
 export interface SesionAviso {
   lista: boolean;
   rol: TipoUsuario | null;
 }
 
 export interface PuertosRecepcion {
-  suscribirRecibida: (alRecibir: (id: string) => void) => () => void;
+  suscribirRecibida: (alRecibir: (aviso: AvisoEnPantalla) => void) => () => void;
   suscribirToque: (alTocar: (aviso: AvisoRecibido) => void) => () => void;
   leerToqueInicial: () => AvisoRecibido | null;
   limpiarToqueInicial: () => void;
   sesion: () => SesionAviso;
   publicarInicial: (destino: DestinoAviso | null) => void;
+  presentar: (aviso: AvisoEnPantalla) => void;
+  actualizarContador: () => void;
   navegar: (destino: DestinoAviso) => void;
   registrarError: (contexto: string, err: unknown) => void;
   marca: () => string;
@@ -46,8 +58,20 @@ export function crearRecepcionAvisos(puertos: PuertosRecepcion): RecepcionAvisos
     if (inicial) encolar({ ...inicial, origen: 'inicial' });
 
     bajas.push(
-      puertos.suscribirRecibida(() => {
-        // El aviso en primer plano ya lo presenta setNotificationHandler.
+      puertos.suscribirRecibida((aviso) => {
+        const clave = `recibida:${aviso.id}`;
+        if (!aviso.id || procesados.has(clave)) return;
+        procesados.add(clave);
+        try {
+          puertos.presentar(aviso);
+        } catch (err) {
+          puertos.registrarError('No se pudo mostrar la notificación', err);
+        }
+        try {
+          puertos.actualizarContador();
+        } catch (err) {
+          puertos.registrarError('No se pudo actualizar el contador', err);
+        }
       }),
     );
     bajas.push(

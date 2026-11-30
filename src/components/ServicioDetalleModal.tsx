@@ -4,8 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import Button from './Button';
 import CategoriaSticker from './CategoriaSticker';
 import GaleriaServicio from './GaleriaServicio';
+import { getResenasByServicio, type Resena } from '../api/resena';
 import type { Servicio } from '../api/servicio';
+import { useAuth } from '../context/AuthContext';
+import ReviewItem from './ReviewItem';
+import { MENSAJE_RESENA_ELIMINADA } from '../notificaciones/aperturaBandeja';
 import { getEstadoVisual } from '../utils/estadoServicio';
+import { nombreAutorResena } from '../utils/resenaAutor';
 import { styles } from '../styles/ServicioDetalleModal.styles';
 
 interface Props {
@@ -13,6 +18,7 @@ interface Props {
   servicio: Servicio | null;
   categoria?: string | undefined;
   municipio?: string | undefined;
+  resenaId?: string | null;
   onClose: () => void;
 }
 
@@ -49,14 +55,46 @@ export default function ServicioDetalleModal({
   servicio,
   categoria,
   municipio,
+  resenaId,
   onClose,
 }: Props) {
+  const { user } = useAuth();
   const [indiceFoto, setIndiceFoto] = useState(0);
+  const [resena, setResena] = useState<Resena | null>(null);
+  const [estadoResena, setEstadoResena] = useState<'oculta' | 'cargando' | 'lista' | 'ausente'>('oculta');
   const fotos = servicio?.imagenes ?? [];
 
   useEffect(() => {
     if (visible) setIndiceFoto(0);
   }, [visible, servicio?._id]);
+
+  useEffect(() => {
+    if (!visible || !servicio || !resenaId) {
+      setResena(null);
+      setEstadoResena('oculta');
+      return;
+    }
+
+    let viva = true;
+    setEstadoResena('cargando');
+    setResena(null);
+    getResenasByServicio(servicio._id)
+      .then((respuesta) => {
+        if (!viva) return;
+        const encontrada = respuesta.data.find((item) => item._id === resenaId) ?? null;
+        setResena(encontrada);
+        setEstadoResena(encontrada ? 'lista' : 'ausente');
+      })
+      .catch(() => {
+        if (!viva) return;
+        setResena(null);
+        setEstadoResena('ausente');
+      });
+
+    return () => {
+      viva = false;
+    };
+  }, [visible, servicio, resenaId]);
 
   if (!servicio) return null;
 
@@ -80,6 +118,21 @@ export default function ServicioDetalleModal({
           </View>
 
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator>
+            {estadoResena !== 'oculta' && (
+              <View style={styles.resenaBox}>
+                <Text style={styles.resenaTitulo}>Reseña recibida</Text>
+                {estadoResena === 'cargando' && <Text style={styles.resenaNota}>Buscando la reseña…</Text>}
+                {estadoResena === 'ausente' && <Text style={styles.resenaNota}>{MENSAJE_RESENA_ELIMINADA}</Text>}
+                {estadoResena === 'lista' && resena && (
+                  <ReviewItem
+                    autor={nombreAutorResena(resena, user)}
+                    calificacion={resena.calificacion}
+                    fecha={resena.fecha}
+                    comentario={resena.comentario}
+                  />
+                )}
+              </View>
+            )}
             {fotos.length > 0 && (
               <GaleriaServicio
                 imagenes={fotos}

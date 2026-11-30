@@ -5,9 +5,14 @@ import { Platform } from 'react-native';
 import { capturarTokenSesion } from '../api/client';
 import { actualizarTokenPush } from '../api/usuario';
 import { logError } from '../utils/errorApp';
-import { crearCoordinadorPush } from './coordinadorPush';
+import { crearCoordinadorPush, enmascararTokenPush } from './coordinadorPush';
 
 const CANAL_AVISOS = 'default';
+const PROJECT_ID_APP = '824bde74-469b-47bf-8e2f-29b851ba6c46';
+
+function diagnosticar(paso: string, detalle?: Record<string, string>): void {
+  console.log(`[token-push] ${paso}`, detalle ?? {});
+}
 
 function dispositivoCompatible(): boolean {
   return (Platform.OS === 'ios' || Platform.OS === 'android') && Device.isDevice;
@@ -30,54 +35,84 @@ function ocultarToken(err: unknown): string {
 }
 
 const coordinador = crearCoordinadorPush({
-  esPlataformaCompatible: dispositivoCompatible,
+  esPlataformaCompatible: () => {
+    const compatible = dispositivoCompatible();
+    if (!compatible) {
+      diagnosticar('plataforma', {
+        sistema: Platform.OS,
+        dispositivoFisico: String(Device.isDevice),
+      });
+    }
+    return compatible;
+  },
   asegurarCanal: async () => {
     if (Platform.OS !== 'android') {
       return;
     }
 
+    // Android no eleva la importancia de un canal ya creado. En un dispositivo
+    // que ya tenga «Avisos», hay que borrarlo en Ajustes o reinstalar la app
+    // para que HIGH (aviso emergente) sustituya a DEFAULT.
+    // Sin `sound`, el canal usa el sonido predeterminado del sistema.
     await Notifications.setNotificationChannelAsync(CANAL_AVISOS, {
       name: 'Avisos',
-      importance: Notifications.AndroidImportance.DEFAULT,
+      importance: Notifications.AndroidImportance.HIGH,
+      vibrationPattern: [0, 250, 250, 250],
+      enableVibrate: true,
+      lightColor: '#064BC2',
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+      showBadge: true,
     });
   },
   leerPermiso: async () => {
-    const { status } = await Notifications.getPermissionsAsync();
-    return status;
+    const permiso = await Notifications.getPermissionsAsync();
+    diagnosticar('permiso-actual', {
+      status: permiso.status,
+      puedeVolverAPedir: String(permiso.canAskAgain),
+    });
+    return permiso.status;
   },
   pedirPermiso: async () => {
-    const { status } = await Notifications.requestPermissionsAsync();
-    return status;
+    const permiso = await Notifications.requestPermissionsAsync();
+    diagnosticar('permiso-solicitado', {
+      status: permiso.status,
+      puedeVolverAPedir: String(permiso.canAskAgain),
+    });
+    return permiso.status;
   },
   obtenerExpoPushToken: async () => {
-    const projectId = leerProjectId();
-    if (!projectId) {
-      throw new Error('No se encontró el projectId de Expo.');
-    }
+    const { projectId, origen } = leerProjectId();
+    diagnosticar('project-id', { projectId, origen });
 
     const token = await Notifications.getExpoPushTokenAsync({ projectId });
+    diagnosticar('token-generado', { token: enmascararTokenPush(token.data) });
     return token.data;
   },
   guardarToken: (tokenPush, jwt) => actualizarTokenPush(tokenPush, jwt),
   registrarError: (contexto, err) => {
     logError(contexto, ocultarToken(err));
   },
+  diagnosticar,
 });
 
 let usuarioActivo: string | null = null;
 let listenerListo = false;
 
-function leerProjectId(): string | null {
+function leerProjectId(): { projectId: string; origen: string } {
   const extra = Constants.expoConfig?.extra;
   if (extra && typeof extra === 'object' && 'eas' in extra) {
     const projectId = (extra as { eas?: { projectId?: unknown } }).eas?.projectId;
     if (typeof projectId === 'string' && projectId.length > 0) {
-      return projectId;
+      return { projectId, origen: 'expoConfig.extra.eas' };
     }
   }
 
   const projectId = Constants.easConfig?.projectId;
-  return typeof projectId === 'string' && projectId.length > 0 ? projectId : null;
+  if (typeof projectId === 'string' && projectId.length > 0) {
+    return { projectId, origen: 'easConfig' };
+  }
+
+  return { projectId: PROJECT_ID_APP, origen: 'app.json' };
 }
 
 function asegurarListener(): void {
@@ -101,10 +136,16 @@ export function invalidarTokenPushLocal(): void {
 }
 
 export function registrarTokenPush(userId: string): void {
-  if (!userId || !capturarTokenSesion()) {
+  if (!userId) {
+    diagnosticar('registro-omitido', { motivo: 'sin-usuario' });
+    return;
+  }
+  if (!capturarTokenSesion()) {
+    diagnosticar('registro-omitido', { motivo: 'sin-jwt' });
     return;
   }
 
+  diagnosticar('registro-iniciado', { usuario: `…${userId.slice(-4)}` });
   usuarioActivo = userId;
   asegurarListener();
   void coordinador.registrar(userId);

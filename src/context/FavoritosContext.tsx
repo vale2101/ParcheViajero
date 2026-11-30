@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 
 interface FavoritosContextValue {
@@ -13,6 +13,7 @@ const FavoritosContext = createContext<FavoritosContextValue | undefined>(undefi
 export function FavoritosProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [favoritos, setFavoritos] = useState<string[]>([]);
+  const enCurso = useRef(new Set<string>());
 
   // Cada usuario guarda sus favoritos con su propia clave
   const clave = user ? `favoritos_${user._id}` : null;
@@ -35,14 +36,27 @@ export function FavoritosProvider({ children }: { children: ReactNode }) {
 
   // Si ya es favorito lo quita, si no lo agrega
   async function toggleFavorito(servicioId: string) {
-    if (!clave) return;
+    if (!clave || enCurso.current.has(servicioId)) return;
 
-    const nuevos = favoritos.includes(servicioId)
-      ? favoritos.filter((id) => id !== servicioId)
-      : [...favoritos, servicioId];
+    enCurso.current.add(servicioId);
+    let anteriores: string[] = [];
+    let siguientes: string[] = [];
+    setFavoritos((prev) => {
+      anteriores = prev;
+      siguientes = prev.includes(servicioId)
+        ? prev.filter((id) => id !== servicioId)
+        : [...prev, servicioId];
+      return siguientes;
+    });
 
-    setFavoritos(nuevos);
-    await AsyncStorage.setItem(clave, JSON.stringify(nuevos));
+    try {
+      await AsyncStorage.setItem(clave, JSON.stringify(siguientes));
+    } catch (error) {
+      setFavoritos(anteriores);
+      throw error;
+    } finally {
+      enCurso.current.delete(servicioId);
+    }
   }
 
   return (

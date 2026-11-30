@@ -16,8 +16,6 @@ import CampanaNotificaciones from '../../components/CampanaNotificaciones';
 import DestacadoCalificados from '../../components/DestacadoCalificados';
 import PostalesCategoria from '../../components/PostalesCategoria';
 import RutaCercanos from '../../components/RutaCercanos';
-import ServicioResenaModal from '../../components/ServicioResenaModal';
-import ServicioReviewModal from '../../components/ServicioReviewModal';
 import ServicioSwipeDeck from '../../components/ServicioSwipeDeck';
 import { SkeletonAvatar, SkeletonCard, SkeletonText } from '../../components/Skeleton';
 import { useAuth } from '../../context/AuthContext';
@@ -51,8 +49,6 @@ export default function InicioScreen() {
   const [municipioId, setMunicipioId] = useState<string | null>(null);
   const [hojaMunicipio, setHojaMunicipio] = useState(false);
   const [descartados, setDescartados] = useState<string[]>([]);
-  const [seleccionado, setSeleccionado] = useState<Servicio | null>(null);
-  const [resenando, setResenando] = useState(false);
 
   const categoriasPorId = useMemo(
     () => Object.fromEntries(categorias.map((c) => [c._id, c.nombre])),
@@ -166,6 +162,13 @@ export default function InicioScreen() {
       setDescartados((prev) => [...prev, s._id]);
     },
     [esFavorito, isGuest, toggleFavorito],
+  );
+
+  const abrirServicio = useCallback(
+    (servicio: Servicio) => {
+      router.push(`/usuario/servicio/${servicio._id}`);
+    },
+    [router],
   );
 
   const dislike = useCallback(
@@ -286,7 +289,7 @@ export default function InicioScreen() {
                 mostrarAcciones={!isGuest}
                 onLike={like}
                 onDescartar={dislike}
-                onAbrir={setSeleccionado}
+                onAbrir={abrirServicio}
                 onReiniciar={() => setDescartados([])}
                 onExplorarMapa={() => router.push('/usuario/mapa')}
               />
@@ -304,7 +307,7 @@ export default function InicioScreen() {
                     categoriaDe={categoriaDe}
                     promedioDe={promedioDe}
                     cantidadDe={cantidadDe}
-                    onAbrir={setSeleccionado}
+                    onAbrir={abrirServicio}
                   />
                 )}
               </View>
@@ -349,7 +352,7 @@ export default function InicioScreen() {
                     servicios={cercaDeMi}
                     categoriaDe={categoriaDe}
                     distanciaDe={(s) => distancias[s._id]}
-                    onAbrir={setSeleccionado}
+                    onAbrir={abrirServicio}
                   />
                 )}
               </View>
@@ -382,24 +385,6 @@ export default function InicioScreen() {
           setMunicipioId(id);
           setHojaMunicipio(false);
         }}
-      />
-
-      <ServicioResenaModal
-        visible={!!seleccionado && !resenando}
-        servicio={seleccionado}
-        categorias={categorias}
-        municipios={municipios}
-        mostrarAccionResena={!isGuest}
-        onClose={() => setSeleccionado(null)}
-        onDejarResena={() => {
-          if (user && !isGuest) setResenando(true);
-        }}
-      />
-      <ServicioReviewModal
-        visible={resenando}
-        servicio={seleccionado}
-        puedeEnviar={!isGuest}
-        onClose={() => setResenando(false)}
       />
     </View>
     </FondoEscena>

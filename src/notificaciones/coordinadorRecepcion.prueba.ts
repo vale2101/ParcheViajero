@@ -1,4 +1,10 @@
-import { crearRecepcionAvisos, type AvisoRecibido, type PuertosRecepcion, type SesionAviso } from './coordinadorRecepcion';
+import {
+  crearRecepcionAvisos,
+  type AvisoEnPantalla,
+  type AvisoRecibido,
+  type PuertosRecepcion,
+  type SesionAviso,
+} from './coordinadorRecepcion';
 import type { DestinoAviso } from './destinoAviso';
 
 const SERVICIO = 'aaaaaaaaaaaaaaaaaaaaaaaa';
@@ -11,15 +17,29 @@ function aviso(id: string, datos: unknown, origen: 'inicial' | 'toque'): AvisoRe
   return { id, datos, origen };
 }
 
+function enPantalla(id: string, datos: Record<string, unknown> = {}): AvisoEnPantalla {
+  return {
+    id,
+    titulo: '¡Nueva reseña recibida!',
+    mensaje: 'Un viajero ha dejado una reseña en uno de tus servicios.',
+    datos,
+    tipo: typeof datos.tipo === 'string' ? datos.tipo : null,
+    servicioId: typeof datos.servicioId === 'string' ? datos.servicioId : null,
+    resenaId: typeof datos.resenaId === 'string' ? datos.resenaId : null,
+  };
+}
+
 function crearHarness(opciones?: { inicial?: AvisoRecibido | null; sesion?: SesionAviso }) {
   const navegaciones: DestinoAviso[] = [];
   const iniciales: Array<DestinoAviso | null> = [];
+  const presentados: AvisoEnPantalla[] = [];
   const errores: string[] = [];
   let sesion = opciones?.sesion ?? { lista: true, rol: 'admin' as const };
   let recibidas = 0;
   let toques = 0;
   let limpiados = 0;
-  let alRecibir: ((id: string) => void) | null = null;
+  let contador = 0;
+  let alRecibir: ((aviso: AvisoEnPantalla) => void) | null = null;
   let alTocar: ((aviso: AvisoRecibido) => void) | null = null;
 
   const puertos: PuertosRecepcion = {
@@ -47,6 +67,12 @@ function crearHarness(opciones?: { inicial?: AvisoRecibido | null; sesion?: Sesi
     publicarInicial: (destino) => {
       iniciales.push(destino);
     },
+    presentar: (aviso) => {
+      presentados.push(aviso);
+    },
+    actualizarContador: () => {
+      contador += 1;
+    },
     navegar: (destino) => {
       navegaciones.push(destino);
     },
@@ -60,13 +86,15 @@ function crearHarness(opciones?: { inicial?: AvisoRecibido | null; sesion?: Sesi
     recepcion: crearRecepcionAvisos(puertos),
     navegaciones,
     iniciales,
+    presentados,
     errores,
+    contador: () => contador,
     limpiados: () => limpiados,
     suscripciones: () => recibidas + toques,
     fijarSesion: (siguiente: SesionAviso) => {
       sesion = siguiente;
     },
-    simularRecibida: (id: string) => alRecibir?.(id),
+    simularRecibida: (evento: AvisoEnPantalla) => alRecibir?.(evento),
     simularToque: (evento: AvisoRecibido) => alTocar?.(evento),
   };
 }
@@ -80,8 +108,18 @@ function abiertoYSegundoPlanoYCerrado(): void {
   assert(harness.iniciales[0]?.pathname === '/admin/solicitudes', 'El aviso que abrió la app va a solicitudes.');
   assert(harness.navegaciones.length === 0, 'El índice hace esa primera navegación, sin un replace extra.');
 
-  harness.simularRecibida('en-primer-plano');
+  const recibido = enPantalla('en-primer-plano', {
+    tipo: 'SERVICIO_PENDIENTE_APROBACION',
+    servicioId: SERVICIO,
+  });
+  harness.simularRecibida(recibido);
+  harness.simularRecibida(recibido);
   assert(harness.navegaciones.length === 0, 'Recibir el aviso con la app abierta no navega.');
+  assert(harness.presentados.length === 1, 'El mismo push no se presenta dos veces.');
+  assert(harness.presentados[0]?.titulo === recibido.titulo, 'El banner recibe el título del push.');
+  assert(harness.presentados[0]?.mensaje === recibido.mensaje, 'El banner recibe el mensaje del push.');
+  assert(harness.presentados[0]?.servicioId === SERVICIO, 'El banner conserva el servicio.');
+  assert(harness.contador() === 1, 'El contador se consulta una sola vez por push.');
 
   harness.simularToque(
     aviso('toque-fondo', { tipo: 'SERVICIO_PENDIENTE_APROBACION', servicioId: SERVICIO }, 'toque'),
@@ -147,6 +185,8 @@ function errorDeNavegacionNoRompe(): void {
     limpiarToqueInicial: () => undefined,
     sesion: () => ({ lista: true, rol: 'registrado' }),
     publicarInicial: () => undefined,
+    presentar: () => undefined,
+    actualizarContador: () => undefined,
     navegar: () => {
       throw new Error('router');
     },
@@ -197,8 +237,24 @@ function seisEventos(): void {
   }
 }
 
+function variasSeguidas(): void {
+  const harness = crearHarness({ sesion: { lista: true, rol: 'negocio' } });
+  harness.recepcion.iniciar();
+  harness.simularRecibida(
+    enPantalla('una', { tipo: 'NUEVA_RESENA', servicioId: SERVICIO, resenaId: 'bbbbbbbbbbbbbbbbbbbbbbbb' }),
+  );
+  harness.simularRecibida(enPantalla('dos', { tipo: 'SERVICIO_APROBADO', servicioId: SERVICIO }));
+  assert(harness.presentados.length === 2, 'Dos pushes distintos se entregan en orden.');
+  assert(harness.presentados[0]?.tipo === 'NUEVA_RESENA', 'La primera conserva su tipo.');
+  assert(harness.presentados[1]?.tipo === 'SERVICIO_APROBADO', 'La segunda conserva su tipo.');
+  assert(harness.presentados[0]?.resenaId === 'bbbbbbbbbbbbbbbbbbbbbbbb', 'La reseña viaja con el aviso.');
+  assert(harness.contador() === 2, 'Cada push distinto pide el contador una vez.');
+  assert(harness.navegaciones.length === 0, 'Llegar el push no abre la pantalla; eso ocurre al tocarlo.');
+}
+
 function main(): void {
   abiertoYSegundoPlanoYCerrado();
+  variasSeguidas();
   esperaLaSesionUnaSolaVez();
   rolIncorrectoNoNavega();
   datosIncompletos();

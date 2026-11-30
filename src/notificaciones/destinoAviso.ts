@@ -21,6 +21,26 @@ export interface DestinoAviso {
 
 export type DecisionAviso = { accion: 'ignorar' } | { accion: 'navegar'; destino: DestinoAviso };
 
+export interface IdentidadAviso {
+  tipo: string | null;
+  servicioId: string | null;
+  resenaId: string | null;
+}
+
+export function identificarAviso(datos: unknown): IdentidadAviso {
+  const cuerpo = leerCuerpo(datos);
+  if (!cuerpo) {
+    return { tipo: null, servicioId: null, resenaId: null };
+  }
+
+  const tipo = typeof cuerpo.tipo === 'string' ? cuerpo.tipo.trim() : '';
+  return {
+    tipo: tipo || null,
+    servicioId: leerId(cuerpo.servicioId),
+    resenaId: leerId(cuerpo.resenaId),
+  };
+}
+
 export function resolverDestinoAviso(
   datos: unknown,
   rol: TipoUsuario | null,

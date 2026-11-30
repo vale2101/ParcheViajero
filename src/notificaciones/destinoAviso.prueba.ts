@@ -1,4 +1,4 @@
-import { resolverDestinoAviso, servicioDelAviso, type DecisionAviso } from './destinoAviso';
+import { identificarAviso, resolverDestinoAviso, servicioDelAviso, type DecisionAviso } from './destinoAviso';
 
 const SERVICIO = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 const RESENA = 'bbbbbbbbbbbbbbbbbbbbbbbb';
@@ -111,6 +111,19 @@ function datosIncompletos(): void {
   assert(cercano.pathname === '/usuario/mapa' && !cercano.params, 'Sin servicio abre el mapa, no una ficha inventada.');
 }
 
+function identidadDelPush(): void {
+  const identidad = identificarAviso({
+    tipo: 'NUEVA_RESENA',
+    servicioId: SERVICIO,
+    resenaId: RESENA,
+  });
+  assert(identidad.tipo === 'NUEVA_RESENA', 'Conserva el tipo del push.');
+  assert(identidad.servicioId === SERVICIO, 'Conserva el servicio.');
+  assert(identidad.resenaId === RESENA, 'Conserva la reseña.');
+  const invalida = identificarAviso({ tipo: 'NUEVA_RESENA', servicioId: '../x', resenaId: 'id con espacio' });
+  assert(invalida.tipo === 'NUEVA_RESENA' && !invalida.servicioId && !invalida.resenaId, 'Descarta identificadores inválidos.');
+}
+
 function servicioEliminado(): void {
   const lista = [{ _id: SERVICIO, nombre: 'Café' }];
   assert(servicioDelAviso(lista, SERVICIO)?.nombre === 'Café', 'Encuentra el servicio existente.');
@@ -127,6 +140,7 @@ function main(): void {
   rolIncorrecto();
   sinSesion();
   datosIncompletos();
+  identidadDelPush();
   servicioEliminado();
   console.log('pruebas-destino-ok');
 }

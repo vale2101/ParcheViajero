@@ -149,7 +149,17 @@ export async function request<T>(
     });
   } catch (err) {
     logError(`No se pudo conectar con ${API_URL}${path}`, err);
+    if (path.includes('/auth/token-push')) {
+      console.log('[token-push] Respuesta del backend', { status: 'sin-respuesta' });
+    }
     throw new Error(MENSAJE_ERROR_CONEXION);
+  }
+
+  if (path.includes('/auth/token-push')) {
+    console.log('[token-push] Respuesta del backend', {
+      status: response.status,
+      conAutorizacion: Boolean(savedToken),
+    });
   }
 
   const data = (await response.json().catch(() => ({}))) as Record<
@@ -183,7 +193,7 @@ async function errorDesdeRespuesta(
 
   if (status === 401 && !esLoginORegistro && !esLogout && !esTokenPush) {
     await manejar401(path, teniaToken);
-    return new ErrorSesionExpirada();
+    return errorConEstado(new ErrorSesionExpirada(), status);
   }
 
   const silenciar401Publico =
@@ -197,30 +207,43 @@ async function errorDesdeRespuesta(
   }
 
   if (status >= 500) {
-    return new Error(MENSAJE_ERROR_BASE);
+    return errorConEstado(new Error(MENSAJE_ERROR_BASE), status);
   }
 
   if (status === 401 && esLoginORegistro) {
     if (message && !esMensajeTecnico(message)) {
-      return new Error(message);
+      return errorConEstado(new Error(message), status);
     }
-    return new Error(
-      'No se pudo iniciar sesión. Verifica tus datos e inténtalo de nuevo.',
+    return errorConEstado(
+      new Error(
+        'No se pudo iniciar sesión. Verifica tus datos e inténtalo de nuevo.',
+      ),
+      status,
     );
   }
 
   if (status === 403) {
     if (message && !esMensajeTecnico(message)) {
-      return new Error(message);
+      return errorConEstado(new Error(message), status);
     }
-    return new Error(
-      teniaToken
-        ? 'No tienes permiso para esta acción.'
-        : 'No se pudo iniciar sesión. Verifica tus datos e inténtalo de nuevo.',
+    return errorConEstado(
+      new Error(
+        teniaToken
+          ? 'No tienes permiso para esta acción.'
+          : 'No se pudo iniciar sesión. Verifica tus datos e inténtalo de nuevo.',
+      ),
+      status,
     );
   }
 
-  return new Error(
-    message && !esMensajeTecnico(message) ? message : MENSAJE_ERROR_ACCION,
+  return errorConEstado(
+    new Error(
+      message && !esMensajeTecnico(message) ? message : MENSAJE_ERROR_ACCION,
+    ),
+    status,
   );
+}
+
+function errorConEstado(error: Error, status: number): Error {
+  return Object.assign(error, { statusHttp: status });
 }

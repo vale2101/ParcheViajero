@@ -21,12 +21,21 @@ import { styles } from '../../styles/NegocioServicios.styles';
 
 const FOTO = { ancho: 74, alto: 74 };
 
+function primerParam(valor: string | string[] | undefined): string | undefined {
+  const texto = Array.isArray(valor) ? valor[0] : valor;
+  return texto || undefined;
+}
+
 export default function ServiciosScreen() {
   const router = useRouter();
   const { servicios, categoriasPorId, municipiosPorId, cargando, cargado, error, recargar } =
     useMisServicios();
-  const { servicioId: servicioParam } = useLocalSearchParams<{ servicioId?: string | string[] }>();
+  const { servicioId: servicioParam, resenaId: resenaParam } = useLocalSearchParams<{
+    servicioId?: string | string[];
+    resenaId?: string | string[];
+  }>();
   const [seleccionado, setSeleccionado] = useState<Servicio | null>(null);
+  const [resenaObjetivo, setResenaObjetivo] = useState<string | null>(null);
   const avisoAbierto = useRef<string | null>(null);
 
   useFocusEffect(
@@ -38,12 +47,17 @@ export default function ServiciosScreen() {
   const irANuevo = () => router.push('/negocio/nuevo-servicio');
 
   useEffect(() => {
-    const id = Array.isArray(servicioParam) ? servicioParam[0] : servicioParam;
-    if (!id || !cargado || avisoAbierto.current === id) return;
-    avisoAbierto.current = id;
+    const id = primerParam(servicioParam);
+    const resenaId = primerParam(resenaParam);
+    if (!id || !cargado) return;
+    const clave = `${id}:${resenaId ?? ''}`;
+    if (avisoAbierto.current === clave) return;
+    avisoAbierto.current = clave;
     const encontrado = servicioDelAviso(servicios, id);
-    if (encontrado) setSeleccionado(encontrado);
-  }, [servicioParam, servicios, cargado]);
+    if (!encontrado) return;
+    setResenaObjetivo(resenaId ?? null);
+    setSeleccionado(encontrado);
+  }, [servicioParam, resenaParam, servicios, cargado]);
 
   function renderTarjeta(item: Servicio) {
     const estado = getEstadoVisual(item.estado_aprobacion);
@@ -55,7 +69,10 @@ export default function ServiciosScreen() {
     return (
       <Pressable
         style={styles.card}
-        onPress={() => setSeleccionado(item)}
+        onPress={() => {
+          setResenaObjetivo(null);
+          setSeleccionado(item);
+        }}
         accessibilityRole="button"
         accessibilityLabel={`Ver detalles de ${item.nombre}`}>
         <View style={styles.polaroidWrap}>
@@ -168,7 +185,11 @@ export default function ServiciosScreen() {
         servicio={seleccionado}
         categoria={seleccionado ? categoriasPorId[seleccionado.categoria_id] : undefined}
         municipio={seleccionado ? municipiosPorId[seleccionado.municipio_id] : undefined}
-        onClose={() => setSeleccionado(null)}
+        resenaId={resenaObjetivo}
+        onClose={() => {
+          setSeleccionado(null);
+          setResenaObjetivo(null);
+        }}
       />
     </View>
     </FondoEscena>

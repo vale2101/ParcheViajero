@@ -2,9 +2,16 @@ import { useSyncExternalStore } from 'react';
 import { router, type Href } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { refrescarNoLeidas } from '../hooks/useContadorNoLeidas';
 import { logError } from '../utils/errorApp';
-import { crearRecepcionAvisos, type AvisoRecibido, type SesionAviso } from './coordinadorRecepcion';
-import type { DestinoAviso } from './destinoAviso';
+import { presentarAviso } from './avisoVisible';
+import {
+  crearRecepcionAvisos,
+  type AvisoEnPantalla,
+  type AvisoRecibido,
+  type SesionAviso,
+} from './coordinadorRecepcion';
+import { identificarAviso, type DestinoAviso } from './destinoAviso';
 
 export type AvisoInicial =
   | { estado: 'espera' }
@@ -66,7 +73,8 @@ export function conectarRecepcionAvisos(): () => void {
     recepcion = crearRecepcionAvisos({
       suscribirRecibida: (alRecibir) => {
         const sub = Notifications.addNotificationReceivedListener((aviso) => {
-          alRecibir(aviso.request.identifier);
+          const visible = avisoEnPantalla(aviso);
+          if (visible) alRecibir(visible);
         });
         return () => sub.remove();
       },
@@ -95,6 +103,10 @@ export function conectarRecepcionAvisos(): () => void {
       },
       sesion: () => lecturaSesion(),
       publicarInicial: publicar,
+      presentar: presentarAviso,
+      actualizarContador: () => {
+        void refrescarNoLeidas();
+      },
       navegar: (destino) => {
         router.replace(hrefDeAviso(destino));
       },
@@ -114,6 +126,27 @@ export function conectarRecepcionAvisos(): () => void {
     recepcion?.detener();
     conectada = false;
   };
+}
+
+function avisoEnPantalla(aviso: Notifications.Notification): AvisoEnPantalla | null {
+  const id = aviso.request?.identifier;
+  if (!id) return null;
+  const contenido = aviso.request.content;
+  const datos = contenido?.data ?? {};
+  const identidad = identificarAviso(datos);
+  return {
+    id,
+    titulo: textoVisible(contenido?.title, 'ParcheViajero'),
+    mensaje: textoVisible(contenido?.body, 'Tienes un aviso nuevo.'),
+    datos,
+    tipo: identidad.tipo,
+    servicioId: identidad.servicioId,
+    resenaId: identidad.resenaId,
+  };
+}
+
+function textoVisible(valor: unknown, respaldo: string): string {
+  return typeof valor === 'string' && valor.trim() ? valor.trim() : respaldo;
 }
 
 function avisoDesdeRespuesta(

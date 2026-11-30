@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import EntradaPantalla from '../../components/EntradaPantalla';
 import FondoEscena from '../../components/FondoEscena';
 import ScreenHeader from '../../components/ScreenHeader';
 import ServiciosMap, { type ServiciosMapHandle } from '../../components/ServiciosMap';
 import MapFilters, { type MapFiltersValue } from '../../components/MapFilters';
-import ServicioReviewModal from '../../components/ServicioReviewModal';
-import ServicioResenaModal from '../../components/ServicioResenaModal';
 import LocateButton from '../../components/LocateButton';
 import PerfilDrawer from '../../components/PerfilDrawer';
 import InfoModal from '../../components/InfoModal';
@@ -16,7 +13,6 @@ import { useUserLocation, type UserLocation } from '../../hooks/useUserLocation'
 import { useMapaData } from '../../hooks/useMapaData';
 import { calcularDestacadoId } from '../../utils/calcularDestacadoId';
 import { filtrarServicios } from '../../utils/filtrarServicios';
-import type { Servicio } from '../../api/servicio';
 import { servicioDelAviso } from '../../notificaciones/destinoAviso';
 import { getMunicipioCoords } from '../../utils/municipioCoords';
 import { styles } from '../../styles/UsuarioMapa.styles';
@@ -31,7 +27,7 @@ interface Info {
 }
 
 export default function MapaScreen() {
-  const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { user, isGuest, logout } = useAuth();
   const { servicios, categorias, municipios, resenas } = useMapaData();
   const { categoriaId: categoriaParam, servicioId: servicioParam } = useLocalSearchParams<{
@@ -40,8 +36,6 @@ export default function MapaScreen() {
   }>();
   const avisoAbierto = useRef<string | null>(null);
 
-  const [seleccionado, setSeleccionado] = useState<Servicio | null>(null);
-  const [resenando, setResenando] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   const [info, setInfo] = useState<Info | null>(null);
   const [ubicacionUsuario, setUbicacionUsuario] = useState<UserLocation | null>(null);
@@ -77,9 +71,9 @@ export default function MapaScreen() {
     const encontrado = servicioDelAviso(servicios, id);
     if (!encontrado) return;
     avisoAbierto.current = id;
-    setSeleccionado(encontrado);
     mapRef.current?.centerOn(encontrado.latitud, encontrado.longitud, ZOOM_UBICACION);
-  }, [servicioParam, servicios]);
+    router.push(`/usuario/servicio/${encontrado._id}`);
+  }, [servicioParam, servicios, router]);
 
   useEffect(() => {
     if (!filtros.municipioId) return;
@@ -132,7 +126,7 @@ export default function MapaScreen() {
           categorias={categorias}
           destacadoId={destacadoId}
           ubicacionUsuario={ubicacionUsuario}
-          onSelectServicio={setSeleccionado}
+          onSelectServicio={(servicio) => router.push(`/usuario/servicio/${servicio._id}`)}
         />
 
         <MapFilters
@@ -146,25 +140,6 @@ export default function MapaScreen() {
           <LocateButton onPress={handleLocate} loading={cargandoUbicacion} />
         )}
       </View>
-      <ServicioResenaModal
-        visible={!!seleccionado && !resenando}
-        servicio={seleccionado}
-        categorias={categorias}
-        municipios={municipios}
-        mostrarAccionResena={!isGuest}
-        onClose={() => setSeleccionado(null)}
-        onDejarResena={() => {
-          if (user && !isGuest) setResenando(true);
-        }}
-      />
-
-      <ServicioReviewModal
-        visible={resenando}
-        servicio={seleccionado}
-        categoria={categorias.find((c) => c._id === seleccionado?.categoria_id)?.nombre}
-        puedeEnviar={!isGuest}
-        onClose={() => setResenando(false)}
-      />
       </EntradaPantalla>
 
       {isGuest && (

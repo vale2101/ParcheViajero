@@ -1,20 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { getCategorias, type Categoria } from '../api/categoria';
 import { getMunicipios, type Municipio } from '../api/municipio';
 import { getServicios, type Servicio } from '../api/servicio';
 import { useFavoritos } from '../context/FavoritosContext';
 import { getCategoriaVisual } from '../utils/categoriaVisual';
 import { styles } from '../styles/FavoritosSection.styles';
-import ServicioResenaModal from './ServicioResenaModal';
-import ServicioReviewModal from './ServicioReviewModal';
 import { SkeletonListItem } from './Skeleton';
 
 // Cuántos favoritos se ven antes de desplegar
 const MAX_VISIBLES = 4;
 
 export default function FavoritosSection() {
+  const router = useRouter();
   const { favoritos: favoritosIds, toggleFavorito } = useFavoritos();
   const [servicios, setServicios] = useState<Servicio[]>([]);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
@@ -22,8 +22,6 @@ export default function FavoritosSection() {
   const [error, setError] = useState<string | null>(null);
   const [expandido, setExpandido] = useState(false);
   const [cargando, setCargando] = useState(true);
-  const [seleccionado, setSeleccionado] = useState<Servicio | null>(null);
-  const [resenando, setResenando] = useState(false);
 
   useEffect(() => {
     async function cargarDatos() {
@@ -100,7 +98,7 @@ export default function FavoritosSection() {
               <View key={fav._id} style={[styles.row, index > 0 && styles.rowBorder]}>
                 <Pressable
                   style={styles.infoFila}
-                  onPress={() => setSeleccionado(fav)}
+                  onPress={() => router.push(`/usuario/servicio/${fav._id}`)}
                   accessibilityRole="button"
                   accessibilityLabel={`Ver ${fav.nombre}`}>
                   <View style={[styles.iconCircle, { backgroundColor: visual.color }]}>
@@ -138,21 +136,6 @@ export default function FavoritosSection() {
           )}
         </View>
       )}
-
-      <ServicioResenaModal
-        visible={!!seleccionado && !resenando}
-        servicio={seleccionado}
-        categorias={categorias}
-        municipios={municipios}
-        onClose={() => setSeleccionado(null)}
-        onDejarResena={() => setResenando(true)}
-      />
-      <ServicioReviewModal
-        visible={resenando}
-        servicio={seleccionado}
-        categoria={seleccionado ? obtenerCategoria(seleccionado) : undefined}
-        onClose={() => setResenando(false)}
-      />
     </View>
   );
 }

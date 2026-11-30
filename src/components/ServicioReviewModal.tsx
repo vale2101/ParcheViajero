@@ -22,6 +22,7 @@ interface Props {
   servicio: Servicio | null;
   categoria?: string | undefined;
   onClose: () => void;
+  onPublicada?: () => void;
   puedeEnviar?: boolean;
 }
 
@@ -30,6 +31,7 @@ export default function ServicioReviewModal({
   servicio,
   categoria,
   onClose,
+  onPublicada,
   puedeEnviar = true,
 }: Props) {
   const {
@@ -53,7 +55,8 @@ export default function ServicioReviewModal({
       setError(mensaje);
       return;
     }
-    await enviar();
+    const publicada = await enviar();
+    if (publicada) onPublicada?.();
   }
 
   if (!servicio) return null;

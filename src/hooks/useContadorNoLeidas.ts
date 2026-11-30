@@ -6,6 +6,7 @@ import { logError } from '../utils/errorApp';
 let total = 0;
 let generacion = 0;
 let vuelo: Promise<void> | null = null;
+let pendiente = false;
 let escuchas = 0;
 let appState: { remove: () => void } | null = null;
 const oyentes = new Set<() => void>();
@@ -17,12 +18,17 @@ function avisar(): void {
 export function reiniciarContadorNoLeidas(): void {
   generacion += 1;
   vuelo = null;
+  pendiente = false;
   total = 0;
   avisar();
 }
 
 export function refrescarNoLeidas(): Promise<void> {
-  if (vuelo) return vuelo;
+  if (vuelo) {
+    pendiente = true;
+    return vuelo;
+  }
+
   const generacionActual = generacion;
   vuelo = contarNoLeidas()
     .then((respuesta) => {
@@ -34,7 +40,11 @@ export function refrescarNoLeidas(): Promise<void> {
       logError('No se pudo consultar las notificaciones sin leer', err);
     })
     .finally(() => {
-      if (generacionActual === generacion) vuelo = null;
+      if (generacionActual !== generacion) return;
+      vuelo = null;
+      if (!pendiente) return;
+      pendiente = false;
+      void refrescarNoLeidas();
     });
   return vuelo;
 }

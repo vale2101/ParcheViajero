@@ -64,11 +64,39 @@ export async function logout(): Promise<{ message: string }> {
   return request<{ message: string }>('/usuarios/logout', {}, 'POST');
 }
 
+function describirTokenPush(tokenPush: string | null): string {
+  if (!tokenPush) {
+    return 'null';
+  }
+  const coincidencia = /^Expo(?:nent)?PushToken\[([^\]]+)\]$/.exec(tokenPush);
+  if (!coincidencia) {
+    return 'formato-no-expo';
+  }
+  return `ExpoPushToken[${coincidencia[1].slice(0, 4)}…]`;
+}
+
 export async function actualizarTokenPush(
   tokenPush: string | null,
   jwt?: string,
 ): Promise<void> {
-  await request<unknown>('/auth/token-push', { tokenPush }, 'PUT', jwt);
+  console.log('[token-push] Enviando PUT /auth/token-push', {
+    token: describirTokenPush(tokenPush),
+    conJwtExplicito: Boolean(jwt),
+  });
+
+  try {
+    await request<unknown>('/auth/token-push', { tokenPush }, 'PUT', jwt);
+    console.log('[token-push] Registro completado', {
+      token: describirTokenPush(tokenPush),
+    });
+  } catch (err) {
+    const statusHttp =
+      err && typeof err === 'object' && 'statusHttp' in err && typeof err.statusHttp === 'number'
+        ? err.statusHttp
+        : 'sin-respuesta';
+    console.log('[token-push] Registro rechazado', { statusHttp });
+    throw err;
+  }
 }
 
 export async function actualizarUbicacion(

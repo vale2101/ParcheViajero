@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import BannerAviso from '../src/components/BannerAviso';
 import { AlertProvider } from '../src/context/AlertContext';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import PuenteAvisos from '../src/notificaciones/PuenteAvisos';
@@ -12,7 +13,8 @@ import Loader from '../src/components/Loader';
 import { precargarLogos } from '../src/components/LogoMarca';
 import "../src/global.css";
 
-if (Platform.OS !== 'web') {
+
+if (Platform.OS === 'ios') {
   Image.configureCache({ maxDiskSize: 250 * 1024 * 1024 });
 }
 precargarLogos();
@@ -49,7 +51,7 @@ function Navigator() {
   const esAdmin = user?.tipo_usuario === 'admin';
 
   return (
-    <>
+    <View style={{ flex: 1 }}>
     <PuenteAvisos />
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
@@ -76,6 +78,7 @@ function Navigator() {
 
 
     </Stack>
-    </>
+    <BannerAviso />
+    </View>
   );
 }

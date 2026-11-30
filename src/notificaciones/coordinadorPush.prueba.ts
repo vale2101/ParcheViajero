@@ -82,11 +82,21 @@ async function permisoDenegado(): Promise<void> {
 }
 
 async function permisoYaDenegado(): Promise<void> {
-  const harness = crearHarness({ permisoInicial: 'denied' });
+  const harness = crearHarness({ permisoInicial: 'denied', permisoPedido: 'denied' });
   await harness.coordinador.registrar('registrado-denegado');
   await harness.coordinador.registrar('registrado-denegado');
-  assert(harness.pedidos() === 0, 'No vuelve a pedir un permiso de notificaciones ya denegado.');
+  assert(
+    harness.pedidos() === 1,
+    'Si Android informa denied antes del primer aviso, se solicita el permiso una vez.',
+  );
   assert(harness.guardados.length === 0, 'Sin permiso no registra token.');
+
+  harness.coordinador.invalidar();
+  await harness.coordinador.registrar('registrado-denegado');
+  assert(
+    harness.pedidos() === 2,
+    'Una sesión nueva vuelve a solicitar el permiso si sigue sin estar concedido.',
+  );
 }
 
 async function tresTiposDeCuenta(): Promise<void> {

@@ -43,8 +43,8 @@ export function useServicioResenas(servicio: Servicio | null, visible: boolean) 
     }
   }, [visible, cargarResenas]);
 
-  async function enviar() {
-    if (!servicio || !user) return;
+  async function enviar(): Promise<boolean> {
+    if (!servicio || !user) return false;
 
     setError(null);
     setSubmitting(true);
@@ -65,6 +65,7 @@ export function useServicioResenas(servicio: Servicio | null, visible: boolean) 
       }
 
       await cargarResenas();
+      return true;
     } catch (err) {
       setError(
         errorVital(
@@ -74,6 +75,7 @@ export function useServicioResenas(servicio: Servicio | null, visible: boolean) 
           'No se pudo guardar',
         ),
       );
+      return false;
     } finally {
       setSubmitting(false);
     }

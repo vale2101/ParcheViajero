@@ -67,6 +67,17 @@ export const styles = StyleSheet.create({
   rejectTitle: { fontSize: 12, fontWeight: '700', color: '#B91C1C' },
   rejectText: { fontSize: 13, color: '#171717', marginTop: 2 },
 
+  resenaBox: {
+    gap: 8,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: '#E9B85B',
+    backgroundColor: '#FFF1CF',
+    padding: 12,
+  },
+  resenaTitulo: { fontSize: 13, fontWeight: '800', color: '#8A5A00' },
+  resenaNota: { fontSize: 14, color: '#5F6F8A' },
+
   footer: {
     padding: 16,
     borderTopWidth: 1,

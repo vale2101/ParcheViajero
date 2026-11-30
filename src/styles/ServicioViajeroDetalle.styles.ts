@@ -1,0 +1,62 @@
+import { StyleSheet } from 'react-native';
+import { colors as c, sombra } from './theme';
+
+export const styles = StyleSheet.create({
+  tituloFila: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  tituloColumna: { flex: 1, gap: 8 },
+  corazon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.superficie,
+    borderWidth: 1,
+    borderColor: c.borde,
+    ...sombra,
+  },
+  ratingFila: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  ratingNumero: { fontSize: 16, fontWeight: '800', color: c.azulOscuro },
+  ratingMeta: { fontSize: 13, color: c.textoSec },
+  resenasCaja: { gap: 10 },
+  verMas: {
+    alignSelf: 'flex-start',
+    paddingVertical: 6,
+  },
+  verMasTexto: { fontSize: 14, fontWeight: '700', color: c.azul },
+  barra: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: c.borde,
+    backgroundColor: c.crema,
+  },
+  boton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 16,
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+  },
+  botonResena: {
+    backgroundColor: c.superficie,
+    borderWidth: 2,
+    borderColor: c.dorado,
+  },
+  textoResena: { fontSize: 15, fontWeight: '700', color: c.azulOscuro, textAlign: 'center' },
+  botonLlegar: { backgroundColor: c.azulOscuro },
+  textoLlegar: { fontSize: 15, fontWeight: '700', color: '#fff', textAlign: 'center' },
+  presionado: { opacity: 0.75 },
+  deshabilitado: { opacity: 0.45 },
+  servicioFila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 8,
+  },
+  servicioNombre: { flex: 1, fontSize: 15, fontWeight: '700', color: c.azulOscuro },
+});

@@ -6,6 +6,7 @@ export interface PuertosPush {
   obtenerExpoPushToken: () => Promise<string>;
   guardarToken: (tokenPush: string | null, jwt?: string) => Promise<void>;
   registrarError: (contexto: string, err: unknown) => void;
+  diagnosticar?: (paso: string, detalle?: Record<string, string>) => void;
 }
 
 export interface CoordinadorPush {
@@ -16,10 +17,23 @@ export interface CoordinadorPush {
 
 const TOKEN_EXPO = /^Expo(nent)?PushToken\[[^\]]+\]$/;
 
+export function enmascararTokenPush(token: string): string {
+  const coincidencia = /^Expo(?:nent)?PushToken\[([^\]]+)\]$/.exec(token);
+  if (!coincidencia) {
+    return 'formato-no-expo';
+  }
+  return `ExpoPushToken[${coincidencia[1].slice(0, 4)}…]`;
+}
+
 export function crearCoordinadorPush(puertos: PuertosPush): CoordinadorPush {
   let cadena: Promise<void> = Promise.resolve();
   let generacion = 0;
   let ultimo: { userId: string; token: string } | null = null;
+  let permisoDescartado = false;
+
+  function informar(paso: string, detalle?: Record<string, string>): void {
+    puertos.diagnosticar?.(paso, detalle);
+  }
 
   function encolar(tarea: () => Promise<void>): Promise<void> {
     const ejecucion = cadena.then(tarea);
@@ -33,6 +47,7 @@ export function crearCoordinadorPush(puertos: PuertosPush): CoordinadorPush {
   function invalidar(): void {
     generacion += 1;
     ultimo = null;
+    permisoDescartado = false;
   }
 
   function registrar(userId: string): Promise<void> {
@@ -43,6 +58,7 @@ export function crearCoordinadorPush(puertos: PuertosPush): CoordinadorPush {
         return;
       }
       if (!puertos.esPlataformaCompatible()) {
+        informar('plataforma-no-compatible');
         return;
       }
 
@@ -57,15 +73,24 @@ export function crearCoordinadorPush(puertos: PuertosPush): CoordinadorPush {
           return;
         }
 
-        if (permiso === 'denied') {
-          return;
-        }
-
+        // En Android, getPermissionsAsync devuelve "denied" antes del primer
+        // aviso. Hay que llamar a requestPermissionsAsync salvo que esta sesión
+        // ya lo haya pedido y el permiso siga sin concederse.
         if (permiso !== 'granted') {
+          if (permisoDescartado) {
+            informar('permiso-no-concedido', { status: permiso, solicitud: 'omitida' });
+            return;
+          }
+
           permiso = await puertos.pedirPermiso();
-        }
-        if (generacionAlIniciar !== generacion || permiso !== 'granted') {
-          return;
+          if (generacionAlIniciar !== generacion) {
+            return;
+          }
+          if (permiso !== 'granted') {
+            permisoDescartado = true;
+            informar('permiso-no-concedido', { status: permiso, solicitud: 'realizada' });
+            return;
+          }
         }
 
         const token = (await puertos.obtenerExpoPushToken()).trim();
@@ -80,14 +105,17 @@ export function crearCoordinadorPush(puertos: PuertosPush): CoordinadorPush {
           return;
         }
         if (ultimo?.userId === userId && ultimo.token === token) {
+          informar('token-ya-registrado', { token: enmascararTokenPush(token) });
           return;
         }
 
+        informar('envio-token', { token: enmascararTokenPush(token) });
         await puertos.guardarToken(token);
         if (generacionAlIniciar !== generacion) {
           return;
         }
         ultimo = { userId, token };
+        informar('registro-aceptado', { token: enmascararTokenPush(token) });
       } catch (err) {
         puertos.registrarError('No se pudo registrar el token push', err);
       }

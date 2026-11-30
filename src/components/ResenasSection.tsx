@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import ServicioFichaModal from './ServicioResenaModal';
-import ServicioReviewModal from './ServicioReviewModal';
+import { useRouter } from 'expo-router';
 import { getServicios, type Servicio } from '../api/servicio';
 
 export default function ResenasSection() {
+  const router = useRouter();
   const [servicios, setServicios] = useState<Servicio[]>([]);
   const [query, setQuery] = useState('');
-  const [seleccionado, setSeleccionado] = useState<Servicio | null>(null);
-  const [resenando, setResenando] = useState(false);
 
   useEffect(() => {
     getServicios()
@@ -42,28 +40,13 @@ export default function ResenasSection() {
             <Text style={styles.placeholder}>No se encontraron lugares con ese nombre</Text>
           }
           renderItem={({ item }) => (
-            <Pressable style={styles.resultCard} onPress={() => setSeleccionado(item)}>
+            <Pressable style={styles.resultCard} onPress={() => router.push(`/usuario/servicio/${item._id}`)}>
               <Text style={styles.resultName}>{item.nombre}</Text>
               {!!item.direccion && <Text style={styles.resultSubtitle}>{item.direccion}</Text>}
             </Pressable>
           )}
         />
       )}
-
-      {/* Primero se abre la ficha del lugar */}
-      <ServicioFichaModal
-        visible={!!seleccionado && !resenando}
-        servicio={seleccionado}
-        onClose={() => setSeleccionado(null)}
-        onDejarResena={() => setResenando(true)}
-      />
-
-      {/* Desde "Dejar reseña" se abre el modal para escribir la reseña */}
-      <ServicioReviewModal
-        visible={resenando}
-        servicio={seleccionado}
-        onClose={() => setResenando(false)}
-      />
     </View>
   );
 }
